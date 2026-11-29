@@ -100,8 +100,8 @@ export const COMPANY = {
    */
   hours: {
     days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-    opens: "09:00",
-    closes: "18:00",
+    opens: "08:00",
+    closes: "16:00",
   },
 } as const;
 
