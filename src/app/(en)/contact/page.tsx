@@ -68,13 +68,13 @@ export default function ContactPage() {
                 <div className={styles.rowValue}>
                   {lang === "ar" ? (
                     <>
-                      الأحد – الخميس، 9:00 – 18:00
+                      الأحد – الخميس، 8:00 صباحاً – 4:00 مساءً
                       <br />
                       الجمعة والسبت: مغلق
                     </>
                   ) : (
                     <>
-                      Sunday – Thursday, 8:00 AM – 5:00 PM
+                      Sunday – Thursday, 8:00 AM – 4:00 PM
                       <br />
                       Friday &amp; Saturday: closed
                     </>
