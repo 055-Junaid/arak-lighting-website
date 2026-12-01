@@ -81,6 +81,13 @@ page; save or undo them first.
 The recommended order: write the English, add the Arabic from the tab, check
 both with **Preview**, then **Publish both**.
 
+In `/team/blogs` each article is one row, with an **EN** and an **AR** tag
+showing whether that version is published or a draft; click a tag to edit that
+version. An article without one of the languages shows **+ Arabic** (or
+**+ English**) instead, which starts the missing version. This is also how to
+add Arabic to articles published before this feature: click **+ Arabic** on
+the row, write the Arabic, and publish.
+
 An existing article in the other language (for example from a Google Doc import)
 can be linked from **Post settings** with **Or link an Arabic article you
 already have**. **Unlink** there separates them again.
@@ -92,6 +99,12 @@ Once both versions are published:
 - `/blogs` shows only the English version and `/ar/blogs` only the Arabic one.
 - The pages and the sitemap tell search engines the two are translations
   (hreflang), so they do not compete with each other in search.
+
+Analytics: every blog event (`blog_view`, `blog_read`, `blog_contact_click`)
+carries `article_group`, which is the same for both versions (the English URL
+slug). Group a GA4 report by `article_group` to count an article once across
+both languages, and add `article_language` to see each version on its own.
+Register `article_group` as an event-scoped custom dimension in GA4 first.
 
 Cover, category and URL are copied once when the second version is created;
 after that each version is edited on its own. A linked article's language cannot

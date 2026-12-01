@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlogListing } from "@/components/blog/BlogListing";
 import { BlogArticle } from "@/components/blog/BlogArticle";
-import { publishedPost, publishedPosts, publishedTranslation } from "./storage";
+import { postById, publishedPost, publishedPosts, publishedTranslation } from "./storage";
 import { blogByline, blogPath, readingMinutes, type BlogPost } from "./types";
 import { SITE_NAME, url, type Locale } from "@/lib/site";
 export function listingMetadata(locale: Locale): Metadata {
@@ -34,6 +34,10 @@ export async function BlogArticlePage({ slug, locale }: { slug: string; locale: 
   const post = await publishedPost(slug, locale);
   if (!post) notFound();
   const translation = await publishedTranslation(post);
+  // Both language versions report under one name: the English URL slug, or this one's
+  // when there is no English version. Drafts count, so the name holds once English is published.
+  const partner = post.translationId ? await postById(post.translationId) : undefined;
+  const group = post.locale === "en" ? post.slug : partner?.locale === "en" ? partner.slug : post.slug;
   const schema = { "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.excerpt, datePublished: post.publishedAt, dateModified: post.updatedAt, inLanguage: post.locale, author: { "@id": url("/#organization") }, publisher: { "@id": url("/#organization") }, image: url(post.cover), mainEntityOfPage: url(blogPath(post)) };
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} /><BlogArticle post={post} translation={translation && { href: blogPath(translation), locale: translation.locale }} /></>;
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} /><BlogArticle post={post} group={group} translation={translation && { href: blogPath(translation), locale: translation.locale }} /></>;
 }

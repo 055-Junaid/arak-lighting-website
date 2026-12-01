@@ -10,7 +10,7 @@ import { BlogAnalytics } from "./BlogAnalytics";
 import { OtherLanguageHref } from "@/lib/lang";
 import styles from "./Article.module.css";
 
-export function BlogArticle({ post, preview = false, translation }: { post: BlogPost; preview?: boolean; translation?: { href: string; locale: BlogPost["locale"] } }) {
+export function BlogArticle({ post, preview = false, translation, group }: { post: BlogPost; preview?: boolean; group?: string; translation?: { href: string; locale: BlogPost["locale"] } }) {
   const ar = post.locale === "ar";
   const category = categoryLabel(post.category, post.locale);
   const articleId = `blog-${post.id}`;
@@ -55,6 +55,6 @@ export function BlogArticle({ post, preview = false, translation }: { post: Blog
         {!preview && <div className={styles.articleEnd} data-article-end=""><p>{ar ? "لنناقش مشروعك القادم." : "A different perspective on your next project."}</p><Link href={ar ? "/ar/contact" : "/contact"}>{ar ? "تواصل مع الفريق" : "Talk to our team"}<span aria-hidden="true">↗</span></Link><Link className={styles.backLink} href={ar ? "/ar/blogs" : "/blogs"}>{ar ? "العودة إلى جميع المقالات" : "Back to all articles"}</Link></div>}
       </div>
     </div>
-    {!preview && <BlogAnalytics articleId={articleId} slug={post.slug} category={post.category} locale={post.locale} />}
+    {!preview && <BlogAnalytics articleId={articleId} slug={post.slug} group={group || post.slug} category={post.category} locale={post.locale} />}
   </article>;
 }
