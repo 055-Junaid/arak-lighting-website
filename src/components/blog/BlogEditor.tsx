@@ -4,14 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createTranslationAction, deleteBlogAction, linkTranslationAction, saveBlogAction } from "@/lib/blog/actions";
-import { blogByline, CATEGORIES, languageName, missingForPublish, otherLocale, isCategory, MAX_BLOG_IMAGE_BYTES, MAX_BLOG_IMAGE_LABEL, blogPath, readingMinutes, type BlogPost } from "@/lib/blog/types";
+import { blogByline, CATEGORIES, isPlaceholderSlug, languageName, missingForPublish, otherLocale, isCategory, MAX_BLOG_IMAGE_BYTES, MAX_BLOG_IMAGE_LABEL, blogPath, readingMinutes, type BlogPost } from "@/lib/blog/types";
 import { blogBodyText } from "@/lib/blog/rich-text";
 import { BlogArticle } from "./BlogArticle";
 import { RichTextEditor } from "./RichTextEditor";
 import { EditorDialog } from "./EditorDialog";
 import styles from "./Editor.module.css";
 function slugify(value: string) { return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100).replace(/-$/g, ""); }
-export type TranslationOption = Pick<BlogPost, "id" | "title" | "locale" | "status" | "translationId"> & { missing: string[] };
+export type TranslationOption = Pick<BlogPost, "id" | "title" | "slug" | "locale" | "status" | "translationId" | "cover" | "coverWidth" | "coverHeight"> & { missing: string[] };
 const tabName = (locale: BlogPost["locale"]) => locale === "ar" ? "العربية" : "English";
 export function BlogEditor({ post, author, translations = [], newTranslation = false }: { post?: BlogPost; author: string; translations?: TranslationOption[]; newTranslation?: boolean }) {
   const router = useRouter();
@@ -20,8 +20,10 @@ export function BlogEditor({ post, author, translations = [], newTranslation = f
   const [switchError, setSwitchError] = useState("");
   const switchRef = useRef<HTMLButtonElement>(null);
   const [title, setTitle] = useState(post?.title || "");
-  const [slug, setSlug] = useState(post?.slug || "");
-  const [manualSlug, setManualSlug] = useState(!!post);
+  // A temporary URL (draft saved before it had a title) shows as empty and keeps following the title.
+  const savedSlug = post?.slug && !isPlaceholderSlug(post.slug) ? post.slug : "";
+  const [slug, setSlug] = useState(savedSlug);
+  const [manualSlug, setManualSlug] = useState(!!savedSlug);
   const [body, setBody] = useState(post?.body || "");
   const [excerpt, setExcerpt] = useState(post?.excerpt || "");
   // A draft from the import, or from before the three categories, starts with none chosen.
@@ -32,8 +34,10 @@ export function BlogEditor({ post, author, translations = [], newTranslation = f
   const [locale, setLocale] = useState(post?.locale || "en");
   const [coverAlt, setCoverAlt] = useState(post?.coverAlt || "");
   const [coverCaption, setCoverCaption] = useState(post?.coverCaption || "");
-  const [coverSize, setCoverSize] = useState({ coverWidth: post?.coverWidth, coverHeight: post?.coverHeight });
-  const [cover, setCover] = useState(post?.cover || "");
+  // With no cover of its own, a version shows (and on save takes) the linked version's cover.
+  const linkedCover = !post?.cover ? translations.find(t => t.id === post?.translationId && t.cover) : undefined;
+  const [coverSize, setCoverSize] = useState(linkedCover ? { coverWidth: linkedCover.coverWidth, coverHeight: linkedCover.coverHeight } : { coverWidth: post?.coverWidth, coverHeight: post?.coverHeight });
+  const [cover, setCover] = useState(post?.cover || linkedCover?.cover || "");
   const [preview, setPreview] = useState(false);
   const [settings, setSettings] = useState(false);
   const [coverDialog, setCoverDialog] = useState(false);
@@ -107,13 +111,15 @@ export function BlogEditor({ post, author, translations = [], newTranslation = f
   useEffect(() => () => { if (blobRef.current) URL.revokeObjectURL(blobRef.current); }, []);
   const draft: BlogPost = { id: post?.id || "preview", title, slug, body, excerpt, category, locale, author: post?.author || author, cover, coverAlt, coverCaption, ...coverSize, status: publishState, createdAt: post?.createdAt || new Date().toISOString(), updatedAt: state.updatedAt || post?.updatedAt || new Date().toISOString(), publishedAt: post?.publishedAt };
   const wordCount = blogBodyText(body).trim().split(/\s+/).filter(Boolean).length;
-  const missing = missingForPublish({ category, title, slug, excerpt, body, cover, coverAlt });
   // The other-language version is a separate post; linking is saved at once, apart from the draft.
   const partner = post?.translationId ? translations.find(t => t.id === post.translationId) : undefined;
   const thisLang = post?.locale || locale;
   const thisName = languageName(thisLang);
   const otherLang = otherLocale(thisLang);
   const otherName = languageName(otherLang);
+  // An empty URL takes the linked version's real one when saved.
+  const urlSlug = slug || (partner && !isPlaceholderSlug(partner.slug) ? partner.slug : "");
+  const missing = missingForPublish({ category, title, slug: urlSlug, excerpt, body, cover, coverAlt });
   const candidates = translations.filter(t => t.locale === otherLang && !t.translationId);
   async function linkTo(partnerId: string) {
     if (!post) return;
@@ -168,7 +174,7 @@ export function BlogEditor({ post, author, translations = [], newTranslation = f
       {state.error && <p className={styles.noticeError} role="alert">{state.error}</p>}
       {switchError && <p className={styles.noticeError} role="alert">{switchError}</p>}
       {state.success && !dirty && <p className={styles.noticeSuccess} role="status">{state.success}</p>}
-      {newTranslation && post && !state.success && !dirty && <p className={styles.noticeSuccess} role="status">{languageName(post.locale)} version started and linked to {partner?.title ? <>“<span dir="auto">{partner.title}</span>”</> : `the ${otherName} article`}. The cover photo, category and URL were copied. Write the title, introduction, article and cover description in {languageName(post.locale)}, then publish.</p>}
+      {newTranslation && post && !state.success && !dirty && <p className={styles.noticeSuccess} role="status">{languageName(post.locale)} version started and linked to {partner?.title ? <>“<span dir="auto">{partner.title}</span>”</> : `the ${otherName} article`}. {partner?.title ? "The cover photo, category and URL were copied. " : "Both versions share the cover photo and URL. "}Write the title, introduction, article and cover description in {languageName(post.locale)}, then publish.</p>}
       <div hidden={preview}>
         <fieldset disabled={pending || uploading} className={styles.canvas} dir={locale === "ar" ? "rtl" : "ltr"}>
           <section className={styles.coverSection} aria-label="Cover photo">
@@ -180,7 +186,7 @@ export function BlogEditor({ post, author, translations = [], newTranslation = f
               <span><strong>Add cover photo</strong><small>The main image for your article and blog listing.</small></span>
             </button>}
           </section>
-          <label className={styles.srOnly} htmlFor="story-title">Article title</label><textarea ref={titleRef} id="story-title" className={styles.title} value={title} onChange={e => { setTitle(e.target.value); setDirty(true); if (!manualSlug) setSlug(slugify(e.target.value)); }} maxLength={160} rows={1} placeholder={locale === "ar" ? "عنوان المقال" : "Your story starts here"} dir="auto" />
+          <label className={styles.srOnly} htmlFor="story-title">Article title</label><textarea ref={titleRef} id="story-title" className={styles.title} value={title} onChange={e => { setTitle(e.target.value); setDirty(true); if (!manualSlug && locale === "en") setSlug(slugify(e.target.value)); }} maxLength={160} rows={1} placeholder={locale === "ar" ? "عنوان المقال" : "Your story starts here"} dir="auto" />
           <label className={styles.srOnly} htmlFor="story-intro">Short introduction</label><textarea ref={introRef} id="story-intro" className={styles.intro} value={excerpt} onChange={e => { setExcerpt(e.target.value); setDirty(true); }} maxLength={320} rows={1} placeholder={locale === "ar" ? "مقدمة قصيرة تجذب القارئ…" : "Add a short introduction that draws your reader in…"} dir="auto" />
           <RichTextEditor initialBody={body} onChange={value => { setBody(value); setDirty(true); }} onBusyChange={setUploading} disabled={pending || preview} locale={locale} />
           <footer className={styles.canvasFooter}><span>{wordCount} {wordCount === 1 ? "word" : "words"} · {readingMinutes(body)} min read</span><span>Published as {blogByline(locale)}</span></footer>
@@ -203,7 +209,7 @@ export function BlogEditor({ post, author, translations = [], newTranslation = f
           </fieldset>
           {coverFields}
           <div className={styles.settingPair}><label className={styles.field}>Language<select value={locale} disabled={!!partner} onChange={e => setLocale(e.target.value as "en" | "ar")}><option value="en">English</option><option value="ar">العربية</option></select>{partner && <small>Linked to its {otherName} version, so the language stays as it is.</small>}</label></div>
-          <label className={styles.field}>Blog URL<input value={slug} onChange={e => { setManualSlug(true); setSlug(e.target.value); }} maxLength={100} placeholder="your-story" /><small>{locale === "ar" ? "/ar" : ""}/blogs/{slug || "your-story"}{publishState === "published" ? " · Changing this changes the public link." : ""}</small></label>
+          <label className={styles.field}>Blog URL<input value={slug} onChange={e => { setManualSlug(true); setSlug(e.target.value); }} maxLength={100} placeholder={urlSlug || "your-story"} /><small>{locale === "ar" ? "/ar" : ""}/blogs/{urlSlug || "your-story"}{!slug && urlSlug ? ` · Same as the ${otherName} version.` : ""}{publishState === "published" ? " · Changing this changes the public link." : ""}</small></label>
           {post && !post.sample && !publishing && <section className={styles.translation} aria-labelledby="translation-heading">
             <h3 id="translation-heading">{otherName} version</h3>
             {partner ? <>
@@ -221,7 +227,7 @@ export function BlogEditor({ post, author, translations = [], newTranslation = f
             {linkResult.error && <p className={styles.error} role="alert">{linkResult.error}</p>}
             {linkResult.success && <p className={styles.panelIntro} role="status">{linkResult.success}</p>}
           </section>}
-          {publishing && <div className={styles.publishCheck}>{missing.length ? <><strong>A few details to finish</strong><p>{missing.join(", ")}. You can save a draft at any time.</p></> : <><strong>Publish in {category}?</strong><p>Everyone will see this article on the blog page under <b>{category}</b>, at {locale === "ar" ? "/ar" : ""}/blogs/{slug}.</p></>}</div>}
+          {publishing && <div className={styles.publishCheck}>{missing.length ? <><strong>A few details to finish</strong><p>{missing.join(", ")}. You can save a draft at any time.</p></> : <><strong>Publish in {category}?</strong><p>Everyone will see this article on the blog page under <b>{category}</b>, at {locale === "ar" ? "/ar" : ""}/blogs/{urlSlug}.</p></>}</div>}
           {/* Publishing one language while the other is missing or still a draft is a choice, not a default. */}
           {publishing && !post?.sample && !partnerPublished && <div className={styles.publishCheck}>
             {partner ? <>

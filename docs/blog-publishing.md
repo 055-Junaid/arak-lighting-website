@@ -64,7 +64,9 @@ machine-translated.
 The **English | العربية** tabs at the top of the editor move between the two
 versions. On an article with no other version yet, the tab reads **+ العربية**
 (or **+ English**): it saves the draft and opens a new linked draft in the other
-language, with the cover photo, category and URL copied. Unsaved changes are
+language, with the cover photo, category and URL copied. It works on a blank new
+article too: a draft can be saved before it has a title or URL, and a version
+without its own cover or URL takes the linked version's. Unsaved changes are
 saved first, except on a published article, where saving would change the live
 page; save or undo them first.
 
