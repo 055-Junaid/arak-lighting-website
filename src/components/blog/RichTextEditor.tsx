@@ -72,7 +72,7 @@ export function RichTextEditor({ initialBody, onChange, onBusyChange, disabled, 
       Table.configure({ resizable: false }), TableRow, TableCell.extend({content: "paragraph+"}), TableHeader.extend({content: "paragraph+"}),
     ],
     content: initialDocument,
-    editorProps: { attributes: { role: "textbox", "aria-label": "Article body", "aria-multiline": "true", "data-placeholder": "Tell your story…", dir: "auto" },
+    editorProps: { attributes: { role: "textbox", "aria-label": "Article body", "aria-multiline": "true", "data-placeholder": locale === "ar" ? "اكتب مقالك هنا…" : "Tell your story…", dir: "auto" },
       // Paste images through our authenticated upload flow; never embed remote images.
       transformPastedHTML: html => html.replace(/<img\b[^>]*>/gi, ""),
     },

@@ -7,9 +7,10 @@ import { BlogBody } from "./BlogBody";
 import { BlogThemeSwitch } from "./BlogThemeSwitch";
 import { ArticleContents } from "./ArticleContents";
 import { BlogAnalytics } from "./BlogAnalytics";
+import { OtherLanguageHref } from "@/lib/lang";
 import styles from "./Article.module.css";
 
-export function BlogArticle({ post, preview = false }: { post: BlogPost; preview?: boolean }) {
+export function BlogArticle({ post, preview = false, translation, group }: { post: BlogPost; preview?: boolean; group?: string; translation?: { href: string; locale: BlogPost["locale"] } }) {
   const ar = post.locale === "ar";
   const category = categoryLabel(post.category, post.locale);
   const articleId = `blog-${post.id}`;
@@ -25,7 +26,10 @@ export function BlogArticle({ post, preview = false }: { post: BlogPost; preview
         {preview ? <span>{ar ? "معاينة خاصة للفريق" : "Private team preview"}</span> : <Link href={ar ? "/ar/blogs" : "/blogs"}>{ar ? "المدونة" : "Blogs"}</Link>}
         <span aria-hidden="true">/</span><span>{category}</span>
       </div>
-      <BlogThemeSwitch ar={ar} />
+      <div className={styles.toolsEnd}>
+        {translation && !preview && <><OtherLanguageHref href={translation.href} /><Link className={styles.translationLink} href={translation.href} lang={translation.locale} hrefLang={translation.locale}>{translation.locale === "ar" ? "اقرأ بالعربية" : "Read in English"}</Link></>}
+        <BlogThemeSwitch ar={ar} />
+      </div>
       </div>
       <h1 tabIndex={preview ? -1 : undefined}>{post.title || (ar ? "عنوان المقال" : "Your article title")}</h1>
       <p className={styles.lead}>{post.excerpt}</p>
@@ -51,6 +55,6 @@ export function BlogArticle({ post, preview = false }: { post: BlogPost; preview
         {!preview && <div className={styles.articleEnd} data-article-end=""><p>{ar ? "لنناقش مشروعك القادم." : "A different perspective on your next project."}</p><Link href={ar ? "/ar/contact" : "/contact"}>{ar ? "تواصل مع الفريق" : "Talk to our team"}<span aria-hidden="true">↗</span></Link><Link className={styles.backLink} href={ar ? "/ar/blogs" : "/blogs"}>{ar ? "العودة إلى جميع المقالات" : "Back to all articles"}</Link></div>}
       </div>
     </div>
-    {!preview && <BlogAnalytics articleId={articleId} slug={post.slug} category={post.category} locale={post.locale} />}
+    {!preview && <BlogAnalytics articleId={articleId} slug={post.slug} group={group || post.slug} category={post.category} locale={post.locale} />}
   </article>;
 }

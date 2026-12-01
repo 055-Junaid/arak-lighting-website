@@ -4,7 +4,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { SAMPLE_POSTS } from "./samples";
-import type { BlogPost } from "./types";
+import { languageName, type BlogPost } from "./types";
 
 export const BLOG_DATA_DIR = path.join(process.cwd(), ".blog-data");
 // Development uses local files. Production uses the Netlify Blobs store named
@@ -35,20 +35,52 @@ export async function allPosts(): Promise<BlogPost[]> {
 export async function publishedPosts(locale?: string) { return sortPosts((await allPosts()).filter(post => post.status === "published" && (!locale || post.locale === locale))); }
 export async function postById(id: string) { return (await allPosts()).find(post => post.id === id); }
 export async function publishedPost(slug: string, locale: string) { return (await publishedPosts(locale)).find(post => post.slug === slug); }
+// The other-language version of an article, if it is public too.
+export async function publishedTranslation(post: Pick<BlogPost, "translationId" | "locale">) {
+  if (!post.translationId) return undefined;
+  return (await publishedPosts()).find(other => other.id === post.translationId && other.locale !== post.locale);
+}
 
 function sortPosts(posts: BlogPost[]) { return [...posts].sort((a, b) => (b.publishedAt || b.updatedAt).localeCompare(a.publishedAt || a.updatedAt)); }
 function withSavedPost(posts: BlogPost[], post: BlogPost, expectedUpdatedAt?: string) {
   const existing = posts.find(p => p.id === post.id);
   if (existing && existing.updatedAt !== expectedUpdatedAt) throw new Error("This blog was changed in another window. Reload before saving so you do not overwrite those changes.");
   if (posts.some(p => p.id !== post.id && p.locale === post.locale && p.slug === post.slug)) throw new Error("This URL is already used by another blog. Choose a different URL.");
-  return [post, ...posts.filter(p => p.id !== post.id)];
+  // The link is changed only by linkTranslation, so a save from an older editor cannot undo it.
+  const saved = withLink(post, existing ? existing.translationId : post.translationId);
+  const partner = saved.translationId && posts.find(p => p.id === saved.translationId);
+  if (partner && partner.locale === saved.locale) throw new Error(`This article is linked to its ${partner.locale === "ar" ? "Arabic" : "English"} version, so both cannot be in the same language. Unlink them in Post settings first.`);
+  return [saved, ...posts.filter(p => p.id !== post.id)];
+}
+
+function withLink(post: BlogPost, translationId?: string): BlogPost {
+  const rest = { ...post };
+  delete rest.translationId;
+  return translationId ? { ...rest, translationId } : rest;
+}
+
+// Links two articles as translations of each other (or unlinks with no partner),
+// releasing whatever either of them was linked to before.
+function withTranslation(posts: BlogPost[], id: string, partnerId?: string) {
+  const post = posts.find(p => p.id === id);
+  if (!post) throw new Error("This blog no longer exists.");
+  const partner = partnerId ? posts.find(p => p.id === partnerId) : undefined;
+  if (partnerId && !partner) throw new Error("That article no longer exists.");
+  if (post.sample || partner?.sample) throw new Error("Design samples cannot be linked.");
+  if (partner && partner.locale === post.locale) throw new Error("Link an article to one in the other language.");
+  const pair = new Set([post.id, partner?.id]);
+  return posts.map(p => {
+    if (p.id === post.id) return withLink(p, partner?.id);
+    if (partner && p.id === partner.id) return withLink(p, post.id);
+    return p.translationId && pair.has(p.translationId) ? withLink(p) : p;
+  });
 }
 
 function withoutPost(posts: BlogPost[], id: string, expectedUpdatedAt?: string) {
   const existing = posts.find(p => p.id === id);
   if (!existing) throw new Error("This blog no longer exists.");
   if (existing.updatedAt !== expectedUpdatedAt) throw new Error("This blog was changed in another window. Reload before deleting it.");
-  return posts.filter(p => p.id !== id);
+  return posts.filter(p => p.id !== id).map(p => p.translationId === id ? withLink(p) : p);
 }
 
 async function changeSharedPosts(change: (posts: BlogPost[]) => BlogPost[]) {
@@ -64,6 +96,16 @@ async function changeSharedPosts(change: (posts: BlogPost[]) => BlogPost[]) {
 }
 
 export const savePost = (post: BlogPost, expectedUpdatedAt?: string) => changePosts(posts => withSavedPost(posts, post, expectedUpdatedAt));
+// Saves an article and its translation together (publishing both at once): both land or neither.
+export const savePostPair = (post: BlogPost, expectedUpdatedAt: string | undefined, partner: BlogPost, partnerExpectedUpdatedAt: string) =>
+  changePosts(posts => withSavedPost(withSavedPost(posts, post, expectedUpdatedAt), partner, partnerExpectedUpdatedAt));
+export const linkTranslation = (id: string, partnerId?: string) => changePosts(posts => withTranslation(posts, id, partnerId));
+// Creates the other-language draft and links it in one write.
+export const addTranslation = (sourceId: string, draft: BlogPost) => changePosts(posts => {
+  const source = posts.find(p => p.id === sourceId);
+  if (source?.translationId && posts.some(p => p.id === source.translationId)) throw new Error(`This article already has its ${languageName(draft.locale)} version.`);
+  return withTranslation(withSavedPost(posts, draft), sourceId, draft.id);
+});
 export const deletePost = (id: string, expectedUpdatedAt?: string) => changePosts(posts => withoutPost(posts, id, expectedUpdatedAt));
 
 async function changePosts(change: (posts: BlogPost[]) => BlogPost[]) {

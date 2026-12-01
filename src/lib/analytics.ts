@@ -55,18 +55,24 @@ export type LeadEvent = "generate_lead" | "phone_click" | "email_click";
 /**
  * Blog events, on top of the page view GA4 records for every article.
  *
+ * - `blog_view`: the article was opened. GA4's own page view counts each URL,
+ *   so the English and Arabic pages stay apart there; this event carries
+ *   `article_group`, so the two can be counted as one article.
  * - `blog_read`: the reader reached the end of the article, so a view can be
  *   told apart from a read.
  * - `blog_contact_click`: a contact link inside an article was clicked, either
  *   the button writers place in the text or the one at the end.
  *
- * Both carry `article` (the URL slug), `article_category` and
- * `article_language`. The enquiry's `generate_lead` carries `from_article`:
- * the last article read in that browser tab, or "none". Register the three
- * `article…` names and `from_article` as event-scoped custom dimensions in
- * GA4 (Admin -> Custom definitions) to use them in reports.
+ * Both carry `article` (the URL slug), `article_group`, `article_category`
+ * and `article_language`. `article_group` is the same for an article's English
+ * and Arabic versions (the English slug), so reports can count the article as
+ * one, and split it by `article_language` for each version on its own.
+ * The enquiry's `generate_lead` carries `from_article`: the last article read
+ * in that browser tab, or "none". Register the four `article…` names and
+ * `from_article` as event-scoped custom dimensions in GA4 (Admin -> Custom
+ * definitions) to use them in reports.
  */
-export type BlogEvent = "blog_read" | "blog_contact_click";
+export type BlogEvent = "blog_view" | "blog_read" | "blog_contact_click";
 export const LAST_ARTICLE_KEY = "arak-last-article";
 
 export function trackEvent(name: LeadEvent | BlogEvent, params: Record<string, string> = {}) {

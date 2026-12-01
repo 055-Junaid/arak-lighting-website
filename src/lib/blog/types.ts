@@ -33,11 +33,19 @@ export type BlogPost = {
   updatedAt: string;
   publishedAt?: string;
   sample?: boolean;
+  // The same article in the other language: a separate post, linked both ways.
+  translationId?: string;
 };
 export type BlogSummary = Omit<BlogPost, "body"> & { minutes: number };
 export type ActionResult = { error?: string; success?: string; id?: string; updatedAt?: string; status?: "draft" | "published"; cover?: string; coverWidth?: number; coverHeight?: number };
 export function readingMinutes(body: string) { return Math.max(1, Math.ceil(blogBodyText(body).trim().split(/\s+/).length / 200)); }
 // Articles are published under the company name; `author` records which team member wrote it.
 export function blogByline(locale: string) { return locale === "ar" ? "أراك للإضاءة" : "ARAK Lighting"; }
+// What an article still needs before it can be published. Used by the editor and the server.
+export function missingForPublish(post: Pick<BlogPost, "category" | "title" | "slug" | "excerpt" | "body" | "cover" | "coverAlt">) {
+  return [!isCategory(post.category) && "Category", !post.title.trim() && "Title", !post.slug && "Blog URL", !post.excerpt.trim() && "Introduction", !blogBodyText(post.body).trim() && "Article text", !post.cover && "Cover image", !post.coverAlt.trim() && "Cover description"].filter((item): item is string => !!item);
+}
+export const otherLocale = (locale: BlogPost["locale"]): BlogPost["locale"] => locale === "ar" ? "en" : "ar";
+export const languageName = (locale: BlogPost["locale"]) => locale === "ar" ? "Arabic" : "English";
 export function blogPath(post: Pick<BlogPost, "locale" | "slug">) { return `${post.locale === "ar" ? "/ar" : ""}/blogs/${post.slug}`; }
 export function formatDate(value: string, locale = "en") { return new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Riyadh" }).format(new Date(value)); }

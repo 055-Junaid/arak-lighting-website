@@ -3,12 +3,13 @@ import { useEffect } from "react";
 import { LAST_ARTICLE_KEY, trackEvent } from "@/lib/analytics";
 
 // Reports reads and contact clicks for one public article. See lib/analytics.ts.
-export function BlogAnalytics({ articleId, slug, category, locale }: { articleId: string; slug: string; category: string; locale: string }) {
+export function BlogAnalytics({ articleId, slug, group, category, locale }: { articleId: string; slug: string; group: string; category: string; locale: string }) {
   useEffect(() => {
     const article = document.getElementById(articleId);
     const end = article?.querySelector("[data-article-end]");
     if (!article) return;
-    const params = { article: slug, article_category: category, article_language: locale };
+    const params = { article: slug, article_group: group, article_category: category, article_language: locale };
+    trackEvent("blog_view", params);
     // Remembered for this tab only, so an enquiry sent after reading can name the article.
     try { sessionStorage.setItem(LAST_ARTICLE_KEY, slug); } catch { /* storage blocked */ }
     let read = false;
@@ -27,6 +28,6 @@ export function BlogAnalytics({ articleId, slug, category, locale }: { articleId
     };
     article.addEventListener("click", onClick, true);
     return () => { observer.disconnect(); article.removeEventListener("click", onClick, true); };
-  }, [articleId, slug, category, locale]);
+  }, [articleId, slug, group, category, locale]);
   return null;
 }

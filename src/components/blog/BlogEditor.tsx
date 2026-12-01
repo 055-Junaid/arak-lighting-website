@@ -2,15 +2,23 @@
 import { useActionState, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { deleteBlogAction, saveBlogAction } from "@/lib/blog/actions";
-import { blogByline, CATEGORIES, isCategory, MAX_BLOG_IMAGE_BYTES, MAX_BLOG_IMAGE_LABEL, blogPath, readingMinutes, type BlogPost } from "@/lib/blog/types";
+import { useRouter } from "next/navigation";
+import { createTranslationAction, deleteBlogAction, linkTranslationAction, saveBlogAction } from "@/lib/blog/actions";
+import { blogByline, CATEGORIES, languageName, missingForPublish, otherLocale, isCategory, MAX_BLOG_IMAGE_BYTES, MAX_BLOG_IMAGE_LABEL, blogPath, readingMinutes, type BlogPost } from "@/lib/blog/types";
 import { blogBodyText } from "@/lib/blog/rich-text";
 import { BlogArticle } from "./BlogArticle";
 import { RichTextEditor } from "./RichTextEditor";
 import { EditorDialog } from "./EditorDialog";
 import styles from "./Editor.module.css";
 function slugify(value: string) { return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100).replace(/-$/g, ""); }
-export function BlogEditor({ post, author }: { post?: BlogPost; author: string }) {
+export type TranslationOption = Pick<BlogPost, "id" | "title" | "locale" | "status" | "translationId"> & { missing: string[] };
+const tabName = (locale: BlogPost["locale"]) => locale === "ar" ? "العربية" : "English";
+export function BlogEditor({ post, author, translations = [], newTranslation = false }: { post?: BlogPost; author: string; translations?: TranslationOption[]; newTranslation?: boolean }) {
+  const router = useRouter();
+  const [linking, setLinking] = useState(false);
+  const [linkResult, setLinkResult] = useState<{ error?: string; success?: string }>({});
+  const [switchError, setSwitchError] = useState("");
+  const switchRef = useRef<HTMLButtonElement>(null);
   const [title, setTitle] = useState(post?.title || "");
   const [slug, setSlug] = useState(post?.slug || "");
   const [manualSlug, setManualSlug] = useState(!!post);
@@ -99,7 +107,37 @@ export function BlogEditor({ post, author }: { post?: BlogPost; author: string }
   useEffect(() => () => { if (blobRef.current) URL.revokeObjectURL(blobRef.current); }, []);
   const draft: BlogPost = { id: post?.id || "preview", title, slug, body, excerpt, category, locale, author: post?.author || author, cover, coverAlt, coverCaption, ...coverSize, status: publishState, createdAt: post?.createdAt || new Date().toISOString(), updatedAt: state.updatedAt || post?.updatedAt || new Date().toISOString(), publishedAt: post?.publishedAt };
   const wordCount = blogBodyText(body).trim().split(/\s+/).filter(Boolean).length;
-  const missing = [!isCategory(category) && "Category", !title.trim() && "Title", !slug && "Blog URL", !excerpt.trim() && "Introduction", !wordCount && "Article text", !cover && "Cover image", !coverAlt.trim() && "Cover description"].filter(Boolean);
+  const missing = missingForPublish({ category, title, slug, excerpt, body, cover, coverAlt });
+  // The other-language version is a separate post; linking is saved at once, apart from the draft.
+  const partner = post?.translationId ? translations.find(t => t.id === post.translationId) : undefined;
+  const thisLang = post?.locale || locale;
+  const thisName = languageName(thisLang);
+  const otherLang = otherLocale(thisLang);
+  const otherName = languageName(otherLang);
+  const candidates = translations.filter(t => t.locale === otherLang && !t.translationId);
+  async function linkTo(partnerId: string) {
+    if (!post) return;
+    setLinking(true); setLinkResult({});
+    const result = await linkTranslationAction(post.id, partnerId);
+    setLinkResult(result); setLinking(false);
+    if (!result.error) router.refresh();
+  }
+  async function createTranslation() {
+    if (!post) return;
+    setLinking(true); setLinkResult({});
+    // On success the action opens the new draft.
+    const result = await createTranslationAction(post.id);
+    if (result?.error) { setLinkResult(result); setLinking(false); }
+  }
+  // The language tabs: open the linked version, or save and start it. Unsaved edits are
+  // saved first, except on a published article, where saving would change the live page.
+  function switchLanguage() {
+    setSwitchError("");
+    if (partner && !dirty) { router.push(`/team/blogs/${partner.id}`); return; }
+    if (dirty && publishState === "published") { setSwitchError(`Save your changes first (this updates the live article), or undo them, then switch to ${otherName}.`); return; }
+    formRef.current?.requestSubmit(switchRef.current);
+  }
+  const partnerPublished = partner?.status === "published";
   function openCover() { setSettings(false); setCoverDialog(true); }
   const coverFields = <>
           <label className={styles.field}>Cover photo<div className={styles.coverPicker}>{cover ? <div className={styles.coverPreview}><Image src={cover} alt={coverAlt || "Selected cover"} fill sizes="400px" unoptimized /></div> : <span className={styles.emptyCover}>+ Add a cover image</span>}<input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose cover photo" onChange={e => {
@@ -116,6 +154,10 @@ export function BlogEditor({ post, author }: { post?: BlogPost; author: string }
       <input type="hidden" name="id" value={post?.id || ""} /><input type="hidden" name="updatedAt" value={state.updatedAt || post?.updatedAt || ""} />
       <header ref={toolbarRef} className={styles.topbar}>
         <div className={styles.identity}><Link href="/team/blogs" aria-label="Back to all blogs" className={styles.back} onClick={e => { if (dirty) { e.preventDefault(); setLeaveOpen(true); } }}><span aria-hidden="true">←</span><span>All blogs</span></Link><span className={styles.separator} /><strong>ARAK</strong><span className={styles.draftLabel}>{publishState === "published" ? "Published" : "Draft"}</span><span className={styles.saveStatus} role="status">{pending ? "Saving…" : uploading ? "Uploading image…" : dirty ? "Unsaved changes" : post ? "Saved" : "New story"}</span></div>
+        {!post?.sample && <div className={styles.langTabs} role="group" aria-label="Article language">
+          <span className={styles.langTabOn} aria-current="page" lang={thisLang}>{tabName(thisLang)}</span>
+          <button type="button" className={styles.langTab} disabled={pending || uploading || linking} onClick={switchLanguage} lang={otherLang} title={partner ? `Open the ${otherName} version` : `Save this draft and start the ${otherName} version`}>{partner ? tabName(otherLang) : `+ ${tabName(otherLang)}`}{partner && <small lang="en">{partnerPublished ? "Published" : "Draft"}</small>}</button>
+        </div>}
         <div className={styles.buttons}>
           <button type="button" className={styles.quietButton} disabled={pending || uploading} aria-pressed={preview} onClick={togglePreview}>{preview ? "Back to editor" : "Preview"}</button>
           <button type="button" className={styles.quietButton} disabled={pending || uploading} onClick={() => { setPublishing(false); setSettings(true); }}>Post settings</button>
@@ -124,7 +166,9 @@ export function BlogEditor({ post, author }: { post?: BlogPost; author: string }
         </div>
       </header>
       {state.error && <p className={styles.noticeError} role="alert">{state.error}</p>}
+      {switchError && <p className={styles.noticeError} role="alert">{switchError}</p>}
       {state.success && !dirty && <p className={styles.noticeSuccess} role="status">{state.success}</p>}
+      {newTranslation && post && !state.success && !dirty && <p className={styles.noticeSuccess} role="status">{languageName(post.locale)} version started and linked to {partner?.title ? <>“<span dir="auto">{partner.title}</span>”</> : `the ${otherName} article`}. The cover photo, category and URL were copied. Write the title, introduction, article and cover description in {languageName(post.locale)}, then publish.</p>}
       <div hidden={preview}>
         <fieldset disabled={pending || uploading} className={styles.canvas} dir={locale === "ar" ? "rtl" : "ltr"}>
           <section className={styles.coverSection} aria-label="Cover photo">
@@ -158,12 +202,47 @@ export function BlogEditor({ post, author }: { post?: BlogPost; author: string }
             {!isCategory(category) && <small>Choose where this article appears on the blog page.</small>}
           </fieldset>
           {coverFields}
-          <div className={styles.settingPair}><label className={styles.field}>Language<select value={locale} onChange={e => setLocale(e.target.value as "en" | "ar")}><option value="en">English</option><option value="ar">العربية</option></select></label></div>
+          <div className={styles.settingPair}><label className={styles.field}>Language<select value={locale} disabled={!!partner} onChange={e => setLocale(e.target.value as "en" | "ar")}><option value="en">English</option><option value="ar">العربية</option></select>{partner && <small>Linked to its {otherName} version, so the language stays as it is.</small>}</label></div>
           <label className={styles.field}>Blog URL<input value={slug} onChange={e => { setManualSlug(true); setSlug(e.target.value); }} maxLength={100} placeholder="your-story" /><small>{locale === "ar" ? "/ar" : ""}/blogs/{slug || "your-story"}{publishState === "published" ? " · Changing this changes the public link." : ""}</small></label>
+          {post && !post.sample && !publishing && <section className={styles.translation} aria-labelledby="translation-heading">
+            <h3 id="translation-heading">{otherName} version</h3>
+            {partner ? <>
+              <p className={styles.panelIntro}>Linked to <strong dir="auto">{partner.title || "Untitled draft"}</strong> ({partner.status === "published" ? "published" : "draft"}). {partner.status === "published" && publishState === "published" ? "Readers switching language on this article go straight to it." : "Once both are published, readers switching language go straight from one to the other."}</p>
+              <div className={styles.translationActions}>
+                <Link href={`/team/blogs/${partner.id}`} className={styles.saveButton} onClick={e => { if (dirty) { e.preventDefault(); setLinkResult({ error: "Save your changes first." }); } }}>Open {otherName} version</Link>
+                <button type="button" className={styles.quietButton} disabled={linking} onClick={() => linkTo("")}>Unlink</button>
+              </div>
+            </> : <>
+              <p className={styles.panelIntro}>Write this article in {otherName} as its own post. The two are linked, so the language switch takes readers from one to the other.</p>
+              <button type="button" className={styles.saveButton} disabled={linking || dirty} onClick={createTranslation}>{linking ? "Working…" : `Create ${otherName} version`}</button>
+              {candidates.length > 0 && <label className={styles.field}>Or link an {otherName} article you already have<select value="" disabled={linking || dirty} onChange={e => { e.stopPropagation(); if (e.target.value) linkTo(e.target.value); }}><option value="">Choose an article…</option>{candidates.map(c => <option key={c.id} value={c.id}>{c.title || "Untitled draft"}{c.status === "draft" ? " (draft)" : ""}</option>)}</select></label>}
+              {dirty && <small className={styles.translationNote}>Save your changes first.</small>}
+            </>}
+            {linkResult.error && <p className={styles.error} role="alert">{linkResult.error}</p>}
+            {linkResult.success && <p className={styles.panelIntro} role="status">{linkResult.success}</p>}
+          </section>}
           {publishing && <div className={styles.publishCheck}>{missing.length ? <><strong>A few details to finish</strong><p>{missing.join(", ")}. You can save a draft at any time.</p></> : <><strong>Publish in {category}?</strong><p>Everyone will see this article on the blog page under <b>{category}</b>, at {locale === "ar" ? "/ar" : ""}/blogs/{slug}.</p></>}</div>}
+          {/* Publishing one language while the other is missing or still a draft is a choice, not a default. */}
+          {publishing && !post?.sample && !partnerPublished && <div className={styles.publishCheck}>
+            {partner ? <>
+              <strong>The {otherName} version is not published yet</strong>
+              <p>{partner.missing.length ? <>It still needs: {partner.missing.join(", ")}. Finish it to publish both together, or publish the {thisName} article on its own now.</> : <>It is ready. Check it, then publish both together so readers can switch between them.</>}</p>
+              <Link className={styles.publicLink} href={`/team/blogs/${partner.id}/preview`} target="_blank" rel="noopener noreferrer">Preview the {otherName} version ↗</Link>
+            </> : <>
+              <strong>There is no {otherName} version yet</strong>
+              <p>Add it now, check both, and publish them together. Or publish the {thisName} article on its own and add the {otherName} version later.</p>
+            </>}
+          </div>}
           {state.error && <p className={styles.error} role="alert">{state.error}</p>}
           <div className={styles.panelActions}>
-            {publishing ? <button type="submit" name="intent" value="publish" className={styles.primary} disabled={!!missing.length}>{pending ? "Publishing…" : isCategory(category) ? `Yes, publish in ${category}` : "Publish article"}</button>
+            {publishing && !post?.sample && !partnerPublished ? <>
+              {partner
+                ? <button type="submit" name="intent" value="publishBoth" className={styles.primary} disabled={!!missing.length || !!partner.missing.length}>{pending ? "Publishing…" : `Publish both (${thisName} and ${otherName})`}</button>
+                : <button type="submit" name="intent" value="switch" className={styles.primary}>{pending ? "Saving…" : `Add the ${otherName} version first`}</button>}
+              <button type="submit" name="intent" value="publish" className={styles.quietButton} disabled={!!missing.length}>Publish {thisName} only</button>
+              {partner && <button type="submit" name="intent" value="switch" className={styles.quietButton}>Open the {otherName} version</button>}
+            </>
+            : publishing ? <button type="submit" name="intent" value="publish" className={styles.primary} disabled={!!missing.length}>{pending ? "Publishing…" : isCategory(category) ? `Yes, publish in ${category}` : "Publish article"}</button>
               : publishState === "published" ? <button type="submit" name="intent" value="save" className={styles.primary}>{pending ? "Saving…" : "Save changes"}</button>
               : <button type="button" className={styles.primary} onClick={() => setSettings(false)}>Done</button>}
             {publishState === "published" && <button type="submit" name="intent" value="unpublish" className={styles.quietButton}>Move to draft</button>}
@@ -172,6 +251,8 @@ export function BlogEditor({ post, author }: { post?: BlogPost; author: string }
           {post && !post.sample && !publishing && <button type="button" className={styles.deleteLink} onClick={() => { setDeleteError(""); setSettings(false); setDeleteOpen(true); }}>Delete this article</button>}
         </fieldset>
       </EditorDialog>}
+      {/* Last in the form so Enter in a field never picks it as the default button. */}
+      <button ref={switchRef} type="submit" name="intent" value="switch" hidden tabIndex={-1} aria-hidden="true" />
     </form>
     {deleteOpen && post && <EditorDialog title="Delete this article?" dismissible={!deleting} onClose={() => { if (!deleting) setDeleteOpen(false); }}><div className={styles.dialogFields}>
       <p><strong>{title || "Untitled article"}</strong> and its images will be deleted permanently. This cannot be undone.{publishState === "published" ? " It will also be removed from the website straight away." : ""}</p>

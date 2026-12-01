@@ -50,7 +50,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const services = SERVICES.flatMap((s) => entry(`/services/${s.slug}`, 0.7, "monthly"));
 
   // A storage outage must not take the other pages out of the sitemap.
-  const blogs = (await publishedPosts().catch(() => [])).filter(post => !post.sample).map(post => ({ url: url(blogPath(post)), lastModified: post.updatedAt, changeFrequency: "monthly" as const, priority: 0.6 }));
+  const published = (await publishedPosts().catch(() => [])).filter(post => !post.sample);
+  const blogs = published.map(post => {
+    // A published translation is listed as the other language of the same article.
+    const translation = published.find(other => other.id === post.translationId && other.locale !== post.locale);
+    const [en, ar] = post.locale === "en" ? [post, translation] : [translation, post];
+    return { url: url(blogPath(post)), lastModified: post.updatedAt, changeFrequency: "monthly" as const, priority: 0.6, ...(en && ar ? { alternates: { languages: { en: url(blogPath(en)), ar: url(blogPath(ar)) } } } : {}) };
+  });
 
   return [...staticPages, ...services, ...projects, ...poles, ...blogs];
 }
