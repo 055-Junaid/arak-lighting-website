@@ -41,10 +41,14 @@ export type ActionResult = { error?: string; success?: string; id?: string; upda
 export function readingMinutes(body: string) { return Math.max(1, Math.ceil(blogBodyText(body).trim().split(/\s+/).length / 200)); }
 // Articles are published under the company name; `author` records which team member wrote it.
 export function blogByline(locale: string) { return locale === "ar" ? "أراك للإضاءة" : "ARAK Lighting"; }
+// A draft saved before it has a title gets a temporary URL; publishing needs a real one.
+export const isPlaceholderSlug = (slug: string) => /^draft-[0-9a-f]{8}$/.test(slug);
 // What an article still needs before it can be published. Used by the editor and the server.
 export function missingForPublish(post: Pick<BlogPost, "category" | "title" | "slug" | "excerpt" | "body" | "cover" | "coverAlt">) {
-  return [!isCategory(post.category) && "Category", !post.title.trim() && "Title", !post.slug && "Blog URL", !post.excerpt.trim() && "Introduction", !blogBodyText(post.body).trim() && "Article text", !post.cover && "Cover image", !post.coverAlt.trim() && "Cover description"].filter((item): item is string => !!item);
+  return [!isCategory(post.category) && "Category", !post.title.trim() && "Title", (!post.slug || isPlaceholderSlug(post.slug)) && "Blog URL", !post.excerpt.trim() && "Introduction", !blogBodyText(post.body).trim() && "Article text", !post.cover && "Cover image", !post.coverAlt.trim() && "Cover description"].filter((item): item is string => !!item);
 }
+// A version started with + العربية / + English and not written yet; an import may replace it.
+export const isEmptyDraft = (post: Pick<BlogPost, "status" | "title" | "excerpt" | "body">) => post.status === "draft" && !post.title.trim() && !post.excerpt.trim() && !blogBodyText(post.body).trim();
 export const otherLocale = (locale: BlogPost["locale"]): BlogPost["locale"] => locale === "ar" ? "en" : "ar";
 export const languageName = (locale: BlogPost["locale"]) => locale === "ar" ? "Arabic" : "English";
 export function blogPath(post: Pick<BlogPost, "locale" | "slug">) { return `${post.locale === "ar" ? "/ar" : ""}/blogs/${post.slug}`; }

@@ -64,7 +64,9 @@ machine-translated.
 The **English | العربية** tabs at the top of the editor move between the two
 versions. On an article with no other version yet, the tab reads **+ العربية**
 (or **+ English**): it saves the draft and opens a new linked draft in the other
-language, with the cover photo, category and URL copied. Unsaved changes are
+language, with the cover photo, category and URL copied. It works on a blank new
+article too: a draft can be saved before it has a title or URL, and a version
+without its own cover or URL takes the linked version's. Unsaved changes are
 saved first, except on a published article, where saving would change the live
 page; save or undo them first.
 
@@ -87,6 +89,18 @@ version. An article without one of the languages shows **+ Arabic** (or
 **+ English**) instead, which starts the missing version. This is also how to
 add Arabic to articles published before this feature: click **+ Arabic** on
 the row, write the Arabic, and publish.
+
+**Arabic from a Google Doc:** choose **Import AR** on the article's row in
+`/team/blogs` (or **Import it from Google Docs** under Post settings, or the link
+shown in an empty Arabic draft). The doc becomes that article's Arabic draft,
+already linked, with its category, and its cover and URL when the doc has none.
+An Arabic draft that was started but left empty is replaced; one with content is
+not (delete it first).
+
+**Deleting one language:** in a linked article, Post settings offers **Delete
+the Arabic version** (or English). It deletes only that version and images only
+it uses; the other version stays as it is, keeps the shared cover, and shows
+"+ Arabic" again.
 
 An existing article in the other language (for example from a Google Doc import)
 can be linked from **Post settings** with **Or link an Arabic article you

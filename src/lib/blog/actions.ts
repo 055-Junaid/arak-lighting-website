@@ -7,7 +7,7 @@ import { postMediaUrls, postUsesMedia } from "./content";
 import { addTranslation, allPosts, assertBlogStorage, assertLocalBlogs, deletePost, linkTranslation, postById, publishedPosts, savePost, savePostPair } from "./storage";
 import { purgeBlogImages, removeBlogImage, saveUploadedBlogImage } from "./media";
 import { blogBodyText, decodeRichBody, RICH_BODY_PREFIX } from "./rich-text";
-import { isCategory, languageName, missingForPublish, otherLocale, type ActionResult, type BlogPost, blogPath } from "./types";
+import { isCategory, isPlaceholderSlug, languageName, missingForPublish, otherLocale, type ActionResult, type BlogPost, blogPath } from "./types";
 
 // Password sign-in exists only in local development. Production uses Microsoft.
 const attempts = new Map<string, { count: number; until: number }>();
@@ -28,6 +28,16 @@ export async function loginAction(_: ActionResult, form: FormData): Promise<Acti
 }
 export async function logoutAction() { await signOut(); redirect("/team/login"); }
 
+const placeholderSlug = () => `draft-${randomUUID().slice(0, 8)}`;
+// Drafts may be saved before they have a URL (for example to start the other language
+// straight away). An empty URL keeps the saved one, else takes the linked version's
+// real URL when it is free in this language, else a temporary one.
+async function resolveSlug(input: string, locale: string, id: string, existing?: BlogPost, partner?: BlogPost) {
+  if (input) return input;
+  if (existing && !isPlaceholderSlug(existing.slug)) return existing.slug;
+  if (partner && !isPlaceholderSlug(partner.slug) && !(await allPosts()).some(p => p.id !== id && p.locale === locale && p.slug === partner.slug)) return partner.slug;
+  return existing?.slug || placeholderSlug();
+}
 function text(form: FormData, key: string, max: number) {
   const value = String(form.get(key) || "").trim();
   if (value.length > max) throw new Error(`${key} is too long (maximum ${max} characters).`);
@@ -49,24 +59,22 @@ export async function saveBlogAction(_: ActionResult, form: FormData): Promise<A
     const excerpt = text(form, "excerpt", 320);
     const body = text(form, "body", 80000).replace(/\r\n/g, "\n");
     if (body.startsWith(RICH_BODY_PREFIX) && !decodeRichBody(body)) return { error: "The article format could not be read. Reopen the editor and try again." };
-    const slug = text(form, "slug", 100);
+    const partner = existing?.translationId ? await postById(existing.translationId) : undefined;
+    const slug = await resolveSlug(text(form, "slug", 100), text(form, "locale", 2), id, existing, partner);
     const coverAlt = text(form, "coverAlt", 240);
     const coverCaption = text(form, "coverCaption", 240);
     const category = text(form, "category", 40);
     const locale = text(form, "locale", 2);
-    if (!title || !slug) return { error: "Add a title and a blog URL before saving." };
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { error: "Use lowercase English letters, numbers, and single hyphens for the URL." };
     if ((category && !isCategory(category)) || !["en", "ar"].includes(locale)) return { error: "Choose a valid category and language." };
     // "publishBoth" also publishes the linked translation; "switch" saves, then opens (or starts) the other language.
     const status = intent === "publish" || intent === "publishBoth" ? "published" : intent === "unpublish" ? "draft" : existing?.status || "draft";
-    const partner = existing?.translationId ? await postById(existing.translationId) : undefined;
-    if (intent === "publishBoth") {
-      if (!partner) return { error: "This article has no linked translation to publish with it." };
-      const partnerMissing = missingForPublish(partner);
-      if (partnerMissing.length) return { error: `The ${languageName(partner.locale)} version is not ready to publish. It still needs: ${partnerMissing.join(", ")}. Nothing was published.` };
-    }
-    let cover = existing?.cover || "";
-    let coverSize = { coverWidth: existing?.coverWidth, coverHeight: existing?.coverHeight };
+    // An untitled translation draft takes this article's URL when the two are published together.
+    const partnerSlug = partner && isPlaceholderSlug(partner.slug) && !isPlaceholderSlug(slug) ? slug : partner?.slug;
+    // A version without its own cover takes the linked version's.
+    const coverSource = existing?.cover ? existing : partner?.cover ? partner : existing;
+    let cover = coverSource?.cover || "";
+    let coverSize = { coverWidth: coverSource?.coverWidth, coverHeight: coverSource?.coverHeight };
     const upload = form.get("coverFile");
     if (upload instanceof File && upload.size > 0) {
       const image = await saveUploadedBlogImage(upload);
@@ -74,12 +82,18 @@ export async function saveBlogAction(_: ActionResult, form: FormData): Promise<A
       cover = image.url;
       coverSize = { coverWidth: image.width, coverHeight: image.height };
     }
+    if (intent === "publishBoth") {
+      if (!partner || !partnerSlug) throw new Error("This article has no linked translation to publish with it.");
+      const partnerMissing = missingForPublish({ ...partner, slug: partnerSlug, cover: partner.cover || cover });
+      if (partnerMissing.length) throw new Error(`The ${languageName(partner.locale)} version is not ready to publish. It still needs: ${partnerMissing.join(", ")}. Nothing was published.`);
+    }
+    if (status === "published" && (!title || isPlaceholderSlug(slug))) throw new Error("Add a title and a blog URL before publishing.");
     if (status === "published" && !isCategory(category)) throw new Error("Choose a category before publishing: Media façade, Smart poles or Maintenance.");
     if (status === "published" && (!excerpt || !blogBodyText(body).trim() || !cover || !coverAlt)) throw new Error("Before publishing, add a summary, article text, cover image, and image description.");
     const now = new Date().toISOString();
     saved = { id, title, slug, excerpt, body, category, locale: locale as BlogPost["locale"], cover, coverAlt, ...(coverCaption ? { coverCaption } : {}), ...coverSize, author: existing?.sample ? member.name : existing?.author || member.name, status, createdAt: existing?.createdAt || now, updatedAt: now, publishedAt: status === "published" ? existing?.publishedAt || now : existing?.publishedAt };
     if (intent === "publishBoth" && partner) {
-      await savePostPair(saved, text(form, "updatedAt", 40) || undefined, { ...partner, status: "published", updatedAt: now, publishedAt: partner.publishedAt || now }, partner.updatedAt);
+      await savePostPair(saved, text(form, "updatedAt", 40) || undefined, { ...partner, slug: partnerSlug || partner.slug, ...(partner.cover ? {} : { cover, ...coverSize }), status: "published", updatedAt: now, publishedAt: partner.publishedAt || now }, partner.updatedAt);
     } else await savePost(saved, text(form, "updatedAt", 40) || undefined);
     uploadedFilename = undefined;
     if (existing?.status === "published") {
@@ -154,7 +168,8 @@ export async function createTranslationAction(id: string): Promise<{ error?: str
     if (source.sample) return { error: "Design samples cannot have a translation." };
     const locale = otherLocale(source.locale);
     const taken = new Set((await allPosts()).filter(post => post.locale === locale).map(post => post.slug));
-    let slug = source.slug;
+    // An untitled source has only a temporary URL; the new draft gets its own and takes the real one later.
+    let slug = isPlaceholderSlug(source.slug) ? placeholderSlug() : source.slug;
     for (let n = 2; taken.has(slug); n++) slug = `${source.slug}-${n}`;
     const now = new Date().toISOString();
     const draft: BlogPost = {
