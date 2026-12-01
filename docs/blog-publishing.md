@@ -173,7 +173,7 @@ Back it up if you use the local workspace for real drafts. Copying the Git branc
 alone does not copy its content or accounts.
 
 Every content mutation checks the current member on the server. Sessions are
-HTTP-only, same-site cookies, signed and valid for eight hours. Next Server Actions
+HTTP-only, same-site cookies, signed and valid for seven days. Next Server Actions
 provide the same-origin check for writes. Upload and post validations run on the
 server. A draft article returns 404 publicly; its cover and inline images are available only
 to authenticated members until they are used by a published article. Media responses
