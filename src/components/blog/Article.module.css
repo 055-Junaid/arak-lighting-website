@@ -143,3 +143,7 @@
 .prose :is(blockquote, li, th, td) { white-space: pre-line; }
 
 .previewCoverNote { color: var(--reading-muted); font-size: 13px; line-height: 1.6; margin: 24px 0 0; }
+
+.toolsEnd { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+.translationLink { font-size: 13px; color: var(--reading-text); text-decoration: underline; text-underline-offset: 4px; }
+.translationLink:hover { color: var(--reading-muted); }

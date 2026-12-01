@@ -22,7 +22,7 @@ const NAV: NavItem[] = [
 
 export function Header() {
   const pathname = usePathname();
-  const { lang } = useLang();
+  const { lang, otherHref: translationHref } = useLang();
   const ar = lang === "ar";
 
   // The language lives in the URL, so switching it is a navigation to the
@@ -32,8 +32,9 @@ export function Header() {
   const route = routeOf(pathname);
   const reading = /^\/blogs(?:\/|$)/.test(route);
   const activeRoute = route.startsWith("/blogs/") ? "/blogs" : route;
-  // Articles have independent languages; a translation may not exist yet.
-  const otherHref = localePath(route.startsWith("/team") ? "/blogs" : activeRoute, ar ? "en" : "ar");
+  // An article and its translation are separate posts with their own URLs; the
+  // article says where its translation is. Without one, the switch opens the blog list.
+  const otherHref = route.startsWith("/blogs/") && translationHref ? translationHref : localePath(route.startsWith("/team") ? "/blogs" : activeRoute, ar ? "en" : "ar");
   const [open, setOpen] = useState(false);
   const burger = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);

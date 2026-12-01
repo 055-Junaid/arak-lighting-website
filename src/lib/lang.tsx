@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Locale } from "./site";
 
 export type Lang = Locale;
@@ -8,6 +8,10 @@ export type Lang = Locale;
 interface LangContextValue {
   lang: Lang;
   dir: "ltr" | "rtl";
+  // Set by a page whose other-language version is not at the same route (a blog
+  // article and its translation are separate posts); the header switch uses it.
+  otherHref?: string;
+  setOtherHref: (href?: string) => void;
 }
 
 const LangContext = createContext<LangContextValue | null>(null);
@@ -26,7 +30,16 @@ const LangContext = createContext<LangContextValue | null>(null);
  */
 export function LanguageProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
   const dir = lang === "ar" ? "rtl" : "ltr";
-  return <LangContext.Provider value={{ lang, dir }}>{children}</LangContext.Provider>;
+  const [otherHref, setOtherHref] = useState<string>();
+  return <LangContext.Provider value={{ lang, dir, otherHref, setOtherHref }}>{children}</LangContext.Provider>;
+}
+
+/** Points the header's language switch at this page's translation while it is shown. */
+export function OtherLanguageHref({ href }: { href: string }) {
+  const ctx = useContext(LangContext);
+  const set = ctx?.setOtherHref;
+  useEffect(() => { set?.(href); return () => set?.(undefined); }, [set, href]);
+  return null;
 }
 
 export function useLang() {

@@ -12,8 +12,12 @@ separate approval and the shared storage/company sign-in integration described b
 - Blog links in the website header and footer, in both languages.
 
 An article belongs to its selected language and is not translated automatically.
-Both blog pages list every published article: on `/ar/blogs` an English article
-is tagged "مقال بالإنجليزية" and opens in English, and the reverse on `/blogs`.
+The English and Arabic versions of the same story are two posts, written by the
+team and linked to each other (see "English and Arabic versions" below).
+Both blog pages list every published article. A linked article appears once, in
+the page's language. An article without a published translation still appears
+on the other page: on `/ar/blogs` it is tagged "مقال بالإنجليزية" and opens in
+English, and the reverse on `/blogs`.
 Every filter uses the same card grid. On phones, article tables turn into one
 card per row.
 
@@ -50,6 +54,48 @@ Formatting is visible while writing. Font sizes and colours follow the article d
 so employees do not need to style each post. Undo/redo and normal editing shortcuts work.
 Drafts save explicitly with **Save draft** or Cmd/Ctrl+S; the header shows unsaved changes.
 Publishing opens a final details check.
+
+## English and Arabic versions
+
+Each language is its own post with its own title, introduction, article, cover
+description and URL. The team writes (or pastes, or imports) both; nothing is
+machine-translated.
+
+The **English | العربية** tabs at the top of the editor move between the two
+versions. On an article with no other version yet, the tab reads **+ العربية**
+(or **+ English**): it saves the draft and opens a new linked draft in the other
+language, with the cover photo, category and URL copied. Unsaved changes are
+saved first, except on a published article, where saving would change the live
+page; save or undo them first.
+
+**Publish** checks the other version before anything goes live:
+
+- **No other version yet:** **Add the Arabic version first** (saves this one as
+  a draft and opens the new Arabic draft) or **Publish English only**.
+- **Other version is a draft:** **Publish both** publishes the two together in
+  one step, once both are complete (the panel lists what the other one still
+  needs, and has a preview link to check it). **Publish English only** and
+  **Open the Arabic version** are the alternatives.
+- **Other version already published:** publishes as normal.
+
+The recommended order: write the English, add the Arabic from the tab, check
+both with **Preview**, then **Publish both**.
+
+An existing article in the other language (for example from a Google Doc import)
+can be linked from **Post settings** with **Or link an Arabic article you
+already have**. **Unlink** there separates them again.
+
+Once both versions are published:
+
+- The header language switch (ع / EN) on an article goes straight to the other
+  version, and a "اقرأ بالعربية" / "Read in English" link appears above the title.
+- `/blogs` shows only the English version and `/ar/blogs` only the Arabic one.
+- The pages and the sitemap tell search engines the two are translations
+  (hreflang), so they do not compete with each other in search.
+
+Cover, category and URL are copied once when the second version is created;
+after that each version is edited on its own. A linked article's language cannot
+be changed. Deleting one version leaves the other published, unlinked.
 
 ## Import from Google Docs
 
