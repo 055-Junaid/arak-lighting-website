@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createTranslationAction, deleteBlogAction, linkTranslationAction, saveBlogAction } from "@/lib/blog/actions";
-import { blogByline, CATEGORIES, isPlaceholderSlug, languageName, missingForPublish, otherLocale, isCategory, MAX_BLOG_IMAGE_BYTES, MAX_BLOG_IMAGE_LABEL, blogPath, readingMinutes, type BlogPost } from "@/lib/blog/types";
+import { blogByline, CATEGORIES, isEmptyDraft, isPlaceholderSlug, languageName, missingForPublish, otherLocale, isCategory, MAX_BLOG_IMAGE_BYTES, MAX_BLOG_IMAGE_LABEL, blogPath, readingMinutes, type BlogPost } from "@/lib/blog/types";
 import { blogBodyText } from "@/lib/blog/rich-text";
 import { BlogArticle } from "./BlogArticle";
 import { RichTextEditor } from "./RichTextEditor";
@@ -173,6 +173,7 @@ export function BlogEditor({ post, author, translations = [], newTranslation = f
       </header>
       {state.error && <p className={styles.noticeError} role="alert">{state.error}</p>}
       {switchError && <p className={styles.noticeError} role="alert">{switchError}</p>}
+      {post && partner && !dirty && isEmptyDraft({ status: publishState, title, excerpt, body }) && <p className={styles.noticeSuccess}>Is the {thisName} text in a Google Doc? <Link href={`/team/blogs/import?for=${partner.id}`} className={styles.publicLink}>Import it into this version</Link> instead of typing it here.</p>}
       {state.success && !dirty && <p className={styles.noticeSuccess} role="status">{state.success}</p>}
       {newTranslation && post && !state.success && !dirty && <p className={styles.noticeSuccess} role="status">{languageName(post.locale)} version started and linked to {partner?.title ? <>“<span dir="auto">{partner.title}</span>”</> : `the ${otherName} article`}. {partner?.title ? "The cover photo, category and URL were copied. " : "Both versions share the cover photo and URL. "}Write the title, introduction, article and cover description in {languageName(post.locale)}, then publish.</p>}
       <div hidden={preview}>
@@ -220,7 +221,10 @@ export function BlogEditor({ post, author, translations = [], newTranslation = f
               </div>
             </> : <>
               <p className={styles.panelIntro}>Write this article in {otherName} as its own post. The two are linked, so the language switch takes readers from one to the other.</p>
-              <button type="button" className={styles.saveButton} disabled={linking || dirty} onClick={createTranslation}>{linking ? "Working…" : `Create ${otherName} version`}</button>
+              <div className={styles.translationActions}>
+                <button type="button" className={styles.saveButton} disabled={linking || dirty} onClick={createTranslation}>{linking ? "Working…" : `Write the ${otherName} version`}</button>
+                <Link href={`/team/blogs/import?for=${post.id}`} className={styles.quietButton} onClick={e => { if (dirty) { e.preventDefault(); setLinkResult({ error: "Save your changes first." }); } }}>Import it from Google Docs</Link>
+              </div>
               {candidates.length > 0 && <label className={styles.field}>Or link an {otherName} article you already have<select value="" disabled={linking || dirty} onChange={e => { e.stopPropagation(); if (e.target.value) linkTo(e.target.value); }}><option value="">Choose an article…</option>{candidates.map(c => <option key={c.id} value={c.id}>{c.title || "Untitled draft"}{c.status === "draft" ? " (draft)" : ""}</option>)}</select></label>}
               {dirty && <small className={styles.translationNote}>Save your changes first.</small>}
             </>}
@@ -254,14 +258,16 @@ export function BlogEditor({ post, author, translations = [], newTranslation = f
             {publishState === "published" && <button type="submit" name="intent" value="unpublish" className={styles.quietButton}>Move to draft</button>}
           </div>
           {publishState === "published" && <Link className={styles.publicLink} href={blogPath(draft)} target="_blank" rel="noopener noreferrer">Open published article ↗</Link>}
-          {post && !post.sample && !publishing && <button type="button" className={styles.deleteLink} onClick={() => { setDeleteError(""); setSettings(false); setDeleteOpen(true); }}>Delete this article</button>}
+          {post && !post.sample && !publishing && <button type="button" className={styles.deleteLink} onClick={() => { setDeleteError(""); setSettings(false); setDeleteOpen(true); }}>{partner ? `Delete the ${thisName} version` : "Delete this article"}</button>}
         </fieldset>
       </EditorDialog>}
       {/* Last in the form so Enter in a field never picks it as the default button. */}
       <button ref={switchRef} type="submit" name="intent" value="switch" hidden tabIndex={-1} aria-hidden="true" />
     </form>
-    {deleteOpen && post && <EditorDialog title="Delete this article?" dismissible={!deleting} onClose={() => { if (!deleting) setDeleteOpen(false); }}><div className={styles.dialogFields}>
-      <p><strong>{title || "Untitled article"}</strong> and its images will be deleted permanently. This cannot be undone.{publishState === "published" ? " It will also be removed from the website straight away." : ""}</p>
+    {deleteOpen && post && <EditorDialog title={partner ? `Delete the ${thisName} version?` : "Delete this article?"} dismissible={!deleting} onClose={() => { if (!deleting) setDeleteOpen(false); }}><div className={styles.dialogFields}>
+      {partner
+        ? <p>Only the {thisName} version{title ? <> (<strong dir="auto">{title}</strong>)</> : null} is deleted, with any images only it uses. This cannot be undone.{publishState === "published" ? ` It is removed from the website straight away.` : ""} The {otherName} version stays {partner.status === "published" ? "published" : "as a draft"} and keeps the shared cover photo; the blog list will show “+ {thisName}” for it again.</p>
+        : <p><strong>{title || "Untitled article"}</strong> and its images will be deleted permanently. This cannot be undone.{publishState === "published" ? " It will also be removed from the website straight away." : ""}</p>}
       {deleteError && <p className={styles.error} role="alert">{deleteError}</p>}
       <div className={styles.buttons}>
         <button type="button" className={styles.dangerButton} disabled={deleting} onClick={async () => {

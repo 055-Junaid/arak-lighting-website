@@ -47,6 +47,8 @@ export const isPlaceholderSlug = (slug: string) => /^draft-[0-9a-f]{8}$/.test(sl
 export function missingForPublish(post: Pick<BlogPost, "category" | "title" | "slug" | "excerpt" | "body" | "cover" | "coverAlt">) {
   return [!isCategory(post.category) && "Category", !post.title.trim() && "Title", (!post.slug || isPlaceholderSlug(post.slug)) && "Blog URL", !post.excerpt.trim() && "Introduction", !blogBodyText(post.body).trim() && "Article text", !post.cover && "Cover image", !post.coverAlt.trim() && "Cover description"].filter((item): item is string => !!item);
 }
+// A version started with + العربية / + English and not written yet; an import may replace it.
+export const isEmptyDraft = (post: Pick<BlogPost, "status" | "title" | "excerpt" | "body">) => post.status === "draft" && !post.title.trim() && !post.excerpt.trim() && !blogBodyText(post.body).trim();
 export const otherLocale = (locale: BlogPost["locale"]): BlogPost["locale"] => locale === "ar" ? "en" : "ar";
 export const languageName = (locale: BlogPost["locale"]) => locale === "ar" ? "Arabic" : "English";
 export function blogPath(post: Pick<BlogPost, "locale" | "slug">) { return `${post.locale === "ar" ? "/ar" : ""}/blogs/${post.slug}`; }

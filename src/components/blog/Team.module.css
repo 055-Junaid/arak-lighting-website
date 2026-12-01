@@ -84,3 +84,5 @@
 .versionAdd { border-style: dashed; background: transparent; cursor: pointer; font: inherit; }
 .versionAdd:hover:not(:disabled) { color: var(--ink); border-color: var(--ink); }
 .altTitle { margin: -4px 0 8px; font-size: 15px; color: var(--muted); text-align: left; }
+.versionImport { align-self: center; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.versionImport:hover { color: var(--ink); }

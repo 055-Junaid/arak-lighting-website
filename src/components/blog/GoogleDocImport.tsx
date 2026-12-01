@@ -14,7 +14,7 @@ function withImages(node: RichNode, urls: Map<string, string>): RichNode {
   return { ...node, ...(attrs ? { attrs } : {}), ...(node.content ? { content: node.content.map(child => withImages(child, urls)) } : {}) };
 }
 
-export function GoogleDocImport() {
+export function GoogleDocImport({ translationOf }: { translationOf?: string }) {
   const [link, setLink] = useState("");
   const [phase, setPhase] = useState<Phase>({ step: "idle" });
   const [error, setError] = useState("");
@@ -49,7 +49,7 @@ export function GoogleDocImport() {
         title: imported.title, excerpt: imported.excerpt, locale: imported.locale, body: encodeRichBody(withImages(imported.doc, urls)),
         cover: cover ? urls.get(cover.name) || "" : "", coverAlt: cover?.alt || "", coverCaption: cover?.caption || "",
         coverWidth: cover ? sizes.get(cover.name)?.width : undefined, coverHeight: cover ? sizes.get(cover.name)?.height : undefined,
-      });
+      }, translationOf);
       if (!saved.id) throw new Error(saved.error || "The draft could not be saved.");
       setPhase({ step: "done", id: saved.id, title: imported.title, notes: imported.notes });
     } catch (problem) {

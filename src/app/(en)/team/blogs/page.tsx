@@ -37,8 +37,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
       return <article className={styles.row} key={main.id}><div className={styles.thumbnail}>{main.cover && <Image src={main.cover} alt="" fill sizes="82px" quality={60} unoptimized={main.cover.startsWith("/blog-media/")} />}</div>
         <div><h2><Link href={`/team/blogs/${main.id}`} dir="auto">{main.title || "Untitled draft"}</Link></h2>{en && ar && ar.title && <p className={styles.altTitle} dir="rtl" lang="ar">{ar.title}</p>}<div className={styles.rowMeta}><span>{categoryLabel(main.category, "en")}</span><span>Updated {formatDate([en, ar].reduce((latest, p) => p && p.updatedAt > latest ? p.updatedAt : latest, main.updatedAt))}</span>{main.sample && <span>Design sample</span>}</div></div>
         <div className={styles.versions} aria-label="Languages">
-          {en ? <VersionTag post={en} lang="EN" /> : <AddTranslationButton id={main.id} label="+ English" className={styles.versionAdd} />}
-          {ar ? <VersionTag post={ar} lang="AR" /> : !main.sample && <AddTranslationButton id={main.id} label="+ Arabic" className={styles.versionAdd} />}
+          {en ? <VersionTag post={en} lang="EN" /> : <><AddTranslationButton id={main.id} label="+ English" className={styles.versionAdd} /><Link href={`/team/blogs/import?for=${main.id}`} className={styles.versionImport}>Import EN</Link></>}
+          {ar ? <VersionTag post={ar} lang="AR" /> : !main.sample && <><AddTranslationButton id={main.id} label="+ Arabic" className={styles.versionAdd} /><Link href={`/team/blogs/import?for=${main.id}`} className={styles.versionImport}>Import AR</Link></>}
         </div>
         <div className={styles.rowActions}><Link href={`/team/blogs/${main.id}`}>Edit</Link><Link href={publicPost ? blogPath(publicPost) : `/team/blogs/${main.id}/preview`}>View</Link></div></article>;
     })}</div>

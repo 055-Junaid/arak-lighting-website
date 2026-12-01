@@ -90,6 +90,18 @@ version. An article without one of the languages shows **+ Arabic** (or
 add Arabic to articles published before this feature: click **+ Arabic** on
 the row, write the Arabic, and publish.
 
+**Arabic from a Google Doc:** choose **Import AR** on the article's row in
+`/team/blogs` (or **Import it from Google Docs** under Post settings, or the link
+shown in an empty Arabic draft). The doc becomes that article's Arabic draft,
+already linked, with its category, and its cover and URL when the doc has none.
+An Arabic draft that was started but left empty is replaced; one with content is
+not (delete it first).
+
+**Deleting one language:** in a linked article, Post settings offers **Delete
+the Arabic version** (or English). It deletes only that version and images only
+it uses; the other version stays as it is, keeps the shared cover, and shows
+"+ Arabic" again.
+
 An existing article in the other language (for example from a Google Doc import)
 can be linked from **Post settings** with **Or link an Arabic article you
 already have**. **Unlink** there separates them again.

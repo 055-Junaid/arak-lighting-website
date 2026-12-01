@@ -4,7 +4,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { SAMPLE_POSTS } from "./samples";
-import { languageName, type BlogPost } from "./types";
+import { isEmptyDraft, languageName, type BlogPost } from "./types";
 
 export const BLOG_DATA_DIR = path.join(process.cwd(), ".blog-data");
 // Development uses local files. Production uses the Netlify Blobs store named
@@ -100,11 +100,14 @@ export const savePost = (post: BlogPost, expectedUpdatedAt?: string) => changePo
 export const savePostPair = (post: BlogPost, expectedUpdatedAt: string | undefined, partner: BlogPost, partnerExpectedUpdatedAt: string) =>
   changePosts(posts => withSavedPost(withSavedPost(posts, post, expectedUpdatedAt), partner, partnerExpectedUpdatedAt));
 export const linkTranslation = (id: string, partnerId?: string) => changePosts(posts => withTranslation(posts, id, partnerId));
-// Creates the other-language draft and links it in one write.
+// Creates the other-language draft and links it in one write. A linked version that is
+// still an empty draft is replaced (an import into an article whose Arabic was started but not written).
 export const addTranslation = (sourceId: string, draft: BlogPost) => changePosts(posts => {
   const source = posts.find(p => p.id === sourceId);
-  if (source?.translationId && posts.some(p => p.id === source.translationId)) throw new Error(`This article already has its ${languageName(draft.locale)} version.`);
-  return withTranslation(withSavedPost(posts, draft), sourceId, draft.id);
+  const current = source?.translationId ? posts.find(p => p.id === source.translationId) : undefined;
+  if (current && !isEmptyDraft(current)) throw new Error(`This article already has its ${languageName(draft.locale)} version. Delete that version first to replace it.`);
+  const rest = current ? posts.filter(p => p.id !== current.id) : posts;
+  return withTranslation(withSavedPost(rest, draft), sourceId, draft.id);
 });
 export const deletePost = (id: string, expectedUpdatedAt?: string) => changePosts(posts => withoutPost(posts, id, expectedUpdatedAt));
 

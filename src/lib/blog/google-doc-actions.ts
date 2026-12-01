@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { unzipSync } from "fflate";
 import { requireMember } from "./auth";
 import { convertGoogleDocHtml, googleDocId, GOOGLE_IMAGE_PREFIX, isGoogleDocImageName, type GoogleDocImport } from "./google-doc";
-import { storeBlogImage } from "./media";
+import { removeBlogImage, storeBlogImage } from "./media";
+import { postMediaUrls, postUsesMedia } from "./content";
 import { decodeRichBody, encodeRichBody } from "./rich-text";
-import { allPosts, assertBlogStorage, savePost } from "./storage";
-import type { BlogPost } from "./types";
+import { addTranslation, allPosts, assertBlogStorage, postById, savePost } from "./storage";
+import { isPlaceholderSlug, otherLocale, type BlogPost } from "./types";
 
 // Import runs as several short requests (the doc, then one per image) so no
 // single request comes near the hosting platform's function time limit.
@@ -76,7 +77,9 @@ const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace
 const blogMedia = /^\/blog-media\/[a-f0-9-]{36}\.webp$/;
 
 export type ImportedDraft = Pick<BlogPost, "title" | "excerpt" | "locale" | "body" | "cover" | "coverAlt"> & { coverCaption: string; coverWidth?: number; coverHeight?: number };
-export async function createImportedDraftAction(input: ImportedDraft): Promise<{ id?: string; error?: string }> {
+// With translationOf, the doc becomes that article's other-language version: linked, in the
+// other language, with its category, and its URL and cover when the doc does not set them.
+export async function createImportedDraftAction(input: ImportedDraft, translationOf?: string): Promise<{ id?: string; error?: string }> {
   const member = await requireMember();
   try {
     assertBlogStorage();
@@ -86,21 +89,34 @@ export async function createImportedDraftAction(input: ImportedDraft): Promise<{
     if (!doc || body.length > 80000) throw new Error("The imported article is too long or could not be read.");
     if (body.includes(GOOGLE_IMAGE_PREFIX)) throw new Error("Some images did not finish importing. Try again.");
     if (input.cover && !blogMedia.test(input.cover)) throw new Error("The cover image did not finish importing. Try again.");
-    const locale = input.locale === "ar" ? "ar" : "en";
-    const taken = new Set((await allPosts()).filter(post => post.locale === locale).map(post => post.slug));
-    const base = slugify(title) || `article-${randomUUID().slice(0, 8)}`;
+    const source = translationOf ? await postById(String(translationOf).slice(0, 80)) : undefined;
+    if (translationOf && (!source || source.sample)) throw new Error("The article this doc translates no longer exists. Return to the blog list and try again.");
+    const locale = source ? otherLocale(source.locale) : input.locale === "ar" ? "ar" : "en";
+    const posts = await allPosts();
+    const replaced = source?.translationId ? posts.find(post => post.id === source.translationId) : undefined;
+    const taken = new Set(posts.filter(post => post.locale === locale && post.id !== replaced?.id).map(post => post.slug));
+    const sourceSlug = source && !isPlaceholderSlug(source.slug) && !taken.has(source.slug) ? source.slug : "";
+    const base = sourceSlug || slugify(title) || `article-${randomUUID().slice(0, 8)}`;
     let slug = base;
     for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
     const size = (value: unknown) => Number.isInteger(value) && (value as number) > 0 && (value as number) <= 10000 ? value as number : undefined;
     const now = new Date().toISOString();
     const post: BlogPost = {
-      id: randomUUID(), title, slug, excerpt: String(input.excerpt || "").trim().slice(0, 320), body: encodeRichBody(doc), category: "", locale,
-      cover: input.cover || "", coverAlt: String(input.coverAlt || "").trim().slice(0, 240),
+      id: randomUUID(), title, slug, excerpt: String(input.excerpt || "").trim().slice(0, 320), body: encodeRichBody(doc), category: source?.category || "", locale,
+      cover: input.cover || source?.cover || "", coverAlt: String(input.coverAlt || "").trim().slice(0, 240),
       ...(input.coverCaption?.trim() ? { coverCaption: input.coverCaption.trim().slice(0, 240) } : {}),
-      coverWidth: size(input.coverWidth), coverHeight: size(input.coverHeight),
+      ...(input.cover || !source ? { coverWidth: size(input.coverWidth), coverHeight: size(input.coverHeight) } : { coverWidth: source.coverWidth, coverHeight: source.coverHeight }),
       author: member.name, status: "draft", createdAt: now, updatedAt: now,
     };
-    await savePost(post);
+    if (source) {
+      await addTranslation(source.id, post);
+      // An empty draft it replaced may have had a cover of its own that nothing else uses now.
+      if (replaced) {
+        const remaining = await allPosts();
+        for (const url of postMediaUrls(replaced).filter(url => !remaining.some(other => postUsesMedia(other, url)))) await removeBlogImage(url.replace("/blog-media/", "")).catch(() => {});
+      }
+      revalidatePath(`/team/blogs/${source.id}`);
+    } else await savePost(post);
     revalidatePath("/team/blogs");
     return { id: post.id };
   } catch (error) { return failure(error, "The draft could not be saved. Try again."); }
