@@ -42,6 +42,7 @@ export function RichTextEditor({ initialBody, onChange, onBusyChange, disabled, 
   const [linkError, setLinkError] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
+  const richTextWrapRef = useRef<HTMLDivElement>(null);
   const bubbleOptions = useMemo(() => ({
     strategy: "absolute" as const, placement: "top" as const, offset: 12,
     flip: {padding: {top: 160, right: 12, bottom: 12, left: 12}}, shift: {padding: 12},
@@ -87,6 +88,17 @@ export function RichTextEditor({ initialBody, onChange, onBusyChange, disabled, 
   }, [editor]);
   useEffect(() => { editor?.setEditable(!disabled && !uploading, false); }, [editor, disabled, uploading]);
   if (!editor) return <div className={styles.loading}>Opening your writing canvas…</div>;
+  // The image's own edit/remove controls float next to it (not at the top of the article), so they stay reachable however far down the image is.
+  let imageToolsStyle: ComponentProps<"div">["style"] | null = null;
+  if (editor.isActive("image")) {
+    const imageDom = editor.view.nodeDOM(editor.state.selection.from) as HTMLElement | null;
+    const wrap = richTextWrapRef.current;
+    if (imageDom && wrap) {
+      const imageRect = imageDom.getBoundingClientRect();
+      const wrapRect = wrap.getBoundingClientRect();
+      imageToolsStyle = { top: imageRect.top - wrapRect.top + 8, left: imageRect.left - wrapRect.left + 8 };
+    }
+  }
   async function uploadImage() {
     const upload = file.current?.files?.[0];
     if (!upload || !imageAlt.trim()) { setImageError("Choose an image and add a short description."); return; }
@@ -150,8 +162,10 @@ export function RichTextEditor({ initialBody, onChange, onBusyChange, disabled, 
       <button type="button" onClick={() => editor.chain().focus().addRowAfter().run()}>+ Row</button><button type="button" disabled={(() => { const pos = editor.state.selection.$from; for (let depth = pos.depth; depth > 0; depth--) if (pos.node(depth).type.name === "tableRow") return pos.node(depth).childCount >= 8; return true; })()} onClick={() => editor.chain().focus().addColumnAfter().run()}>+ Column</button><button type="button" onClick={() => editor.chain().focus().deleteRow().run()}>Remove row</button><button type="button" disabled={(() => { const pos = editor.state.selection.$from; for (let depth = pos.depth; depth > 0; depth--) if (pos.node(depth).type.name === "tableRow") return pos.node(depth).childCount <= 2; return true; })()} onClick={() => editor.chain().focus().deleteColumn().run()}>Remove column</button><button type="button" onClick={() => editor.chain().focus().deleteTable().run()}>Delete table</button>
     </div>}
     {editor.isActive("contactButton") && <div className={styles.contextTools}><button type="button" onClick={() => editor.chain().focus().deleteSelection().run()}>Remove contact button</button></div>}
-    {editor.isActive("image") && <div className={styles.contextTools}><button type="button" onClick={() => { const attributes = editor.getAttributes("image"); setImageAlt(attributes.alt || ""); setImageCaption(attributes.caption ?? attributes.alt ?? ""); setImageError(""); setImageOpen(true); }}>Edit image</button><button type="button" onClick={() => editor.chain().focus().deleteSelection().run()}>Remove image</button></div>}
-    <EditorContent editor={editor} className={styles.richText} />
+    <div ref={richTextWrapRef} className={styles.richTextWrap}>
+      <EditorContent editor={editor} className={styles.richText} />
+      {imageToolsStyle && <div className={`${styles.contextTools} ${styles.imageTools}`} style={imageToolsStyle}><button type="button" onClick={() => { const attributes = editor.getAttributes("image"); setImageAlt(attributes.alt || ""); setImageCaption(attributes.caption ?? attributes.alt ?? ""); setImageError(""); setImageOpen(true); }}>Edit image</button><button type="button" onClick={() => editor.chain().focus().deleteSelection().run()}>Remove image</button></div>}
+    </div>
     {imageOpen && <EditorDialog returnFocusTo={editor.view.dom} title={editor.isActive("image") ? "Edit image" : "Add an image"} dismissible={!uploading} onClose={() => { if (!uploading) setImageOpen(false); }}>
       <div className={styles.dialogFields}>
         {!editor.isActive("image") && <label className={styles.field}>Choose image<input ref={file} type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} /><small>JPG, PNG or WebP, up to 5 MB.</small></label>}
