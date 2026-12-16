@@ -637,8 +637,8 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
       {
         q: "Does ARAK supply smart poles?",
         arQ: "هل تورّد أراك أعمدة إنارة ذكية؟",
-        a: "Yes. ARAK supplies the C°LB Smart Light Pole Series, twenty designs that can carry smart lighting, cameras, environmental sensors, emergency call, 5G small cells, public WiFi, digital displays and public address, customised to each project. Installation and network integration are carried out by the project's contractors.",
-        arA: "نعم. تورّد أراك سلسلة أعمدة الإنارة الذكية C°LB بعشرين تصميمًا يمكن أن تحمل الإضاءة الذكية والكاميرات وأجهزة استشعار البيئة ونداء الطوارئ وخلايا الجيل الخامس والواي فاي العام والشاشات الرقمية والبثّ العام، مخصّصةً لكل مشروع. أمّا التركيب وربط الشبكات فيتولّاهما مقاولو المشروع.",
+        a: "Yes. ARAK supplies the C°LB Smart Light Pole Series, twenty designs that can carry smart lighting, cameras, environmental sensors, emergency call, 5G small cells, public WiFi, digital displays and public address, customised to each project, and maintains them after handover. Installation and network integration are carried out by the project's contractors.",
+        arA: "نعم. تورّد أراك سلسلة أعمدة الإنارة الذكية C°LB بعشرين تصميمًا يمكن أن تحمل الإضاءة الذكية والكاميرات وأجهزة استشعار البيئة ونداء الطوارئ وخلايا الجيل الخامس والواي فاي العام والشاشات الرقمية والبثّ العام، مخصّصةً لكل مشروع، وتتولّى صيانتها بعد التسليم. أمّا التركيب وربط الشبكات فيتولّاهما مقاولو المشروع.",
       },
     ],
   },

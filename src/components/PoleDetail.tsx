@@ -76,8 +76,8 @@ export function PoleDetail({
 
             <p className={styles.foot}>
               {ar
-                ? "توريد من أراك وتخصيص لكل مشروع: تُحدَّد الارتفاعات والتشطيبات وحزمة الأجهزة حسب المشروع."
-                : "Supplied by ARAK and customised to the project: heights, finishes and the device payload are set per project."}
+                ? "توريد وتخصيص وصيانة من أراك: تُحدَّد الارتفاعات والتشطيبات وحزمة الأجهزة حسب المشروع."
+                : "Supplied, customised and maintained by ARAK: heights, finishes and the device payload are set per project."}
             </p>
 
             <div className={styles.actions}>

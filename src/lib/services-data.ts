@@ -291,9 +291,9 @@ export const SMART_POLES = {
   href: "/services/smart-poles",
   lead: "One pole carrying the light, the network and the city's eyes and ears.",
   arLead: "عمود واحد يحمل الضوء والشبكة وعيون المدينة وآذانها.",
-  body: "Street lighting is the only infrastructure that already stands every fifty metres, already has power, and already looks up at the street. The smart pole turns that into a platform: LED lighting, 5G micro base stations, HD surveillance, environmental sensors, public broadcast, digital signage and emergency call, on a single foundation. ARAK supplies the full C°LB Smart Light Pole Series across the Kingdom and customises each pole to its project.",
+  body: "Street lighting is the only infrastructure that already stands every fifty metres, already has power, and already looks up at the street. The smart pole turns that into a platform: LED lighting, 5G micro base stations, HD surveillance, environmental sensors, public broadcast, digital signage and emergency call, on a single foundation. ARAK supplies the full C°LB Smart Light Pole Series across the Kingdom, customises each pole to its project and maintains it after handover.",
   arBody:
-    "إنارة الشوارع هي البنية التحتية الوحيدة القائمة أصلًا كل خمسين مترًا، ولها تغذية كهربائية جاهزة، وتطلّ مباشرةً على الشارع. والعمود الذكي يحوّل ذلك إلى منصّة: إضاءة LED ومحطات الجيل الخامس المصغّرة ومراقبة عالية الدقّة وأجهزة استشعار بيئية وبثّ عام ولوحات رقمية ونداء طوارئ، على قاعدة واحدة. وتورّد أراك سلسلة أعمدة الإضاءة الذكية C°LB بالكامل في مختلف أنحاء المملكة، وتخصّص كل عمود لمشروعه.",
+    "إنارة الشوارع هي البنية التحتية الوحيدة القائمة أصلًا كل خمسين مترًا، ولها تغذية كهربائية جاهزة، وتطلّ مباشرةً على الشارع. والعمود الذكي يحوّل ذلك إلى منصّة: إضاءة LED ومحطات الجيل الخامس المصغّرة ومراقبة عالية الدقّة وأجهزة استشعار بيئية وبثّ عام ولوحات رقمية ونداء طوارئ، على قاعدة واحدة. وتورّد أراك سلسلة أعمدة الإضاءة الذكية C°LB بالكامل في مختلف أنحاء المملكة، وتخصّص كل عمود لمشروعه، وتتولّى صيانته بعد التسليم.",
   includes: [
     "Twenty pole designs, ornamental to smart-city",
     "5G, WiFi and multi-service gateway",

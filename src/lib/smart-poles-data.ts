@@ -463,6 +463,13 @@ export const ARAK_ROLE = [
     body: "Direct supply of the C°LB Smart Light Pole Series with the luminaires, gateways, cameras, sensors and display panels each design carries. Procurement, shipping, customs and phased delivery are handled by our project team.",
     arBody: "توريد مباشر لسلسلة أعمدة الإضاءة الذكية C°LB بما تحمله من وحدات إضاءة وبوابات وكاميرات وأجهزة استشعار ولوحات عرض لكل تصميم. ويتولّى فريق المشاريع لدينا الشراء والشحن والتخليص الجمركي والتسليم على مراحل.",
   },
+  {
+    no: "04",
+    title: "Maintenance",
+    arTitle: "الصيانة",
+    body: "Spares, firmware updates, fault response and reporting after handover. Fifty years of after-sale support on lighting is the reason clients trust us with this much of the street on one pole.",
+    arBody: "قطع الغيار وتحديثات البرامج الثابتة والاستجابة للأعطال والتقارير بعد التسليم. خمسون عامًا من الدعم بعد البيع في مجال الإضاءة هي ما يجعل عملاءنا يأتمنوننا على هذا القدر من الشارع على عمود واحد.",
+  },
 ];
 
 /**

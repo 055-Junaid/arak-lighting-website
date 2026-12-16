@@ -82,17 +82,17 @@ In **What are smart poles**:
 - **The two maintenance articles**: link to each other, and to
   `/services/lighting-controls`.
 
-## 5. Smart poles: supply and customisation only
+## 5. Smart poles: supply, customisation and maintenance
 
-Decided (15 December 2026): ARAK **supplies and customises** the smart poles.
-ARAK does **not** install them and does **not** do the network or system
-integration. The website now says this everywhere. Three articles still claim
-integration and must be changed, in English and Arabic:
+Decided (16 December 2026): ARAK **supplies, customises and maintains** the
+smart poles. ARAK does **not** install them and does **not** do the network or
+system integration. The website now says this everywhere. Three articles still
+claim integration and must be changed, in English and Arabic:
 
 | Article | Now says | Change to |
 |---|---|---|
-| What are smart poles | "While we supply, integrate, and maintain the poles, we do not handle installation." | "We supply the poles and customise them to each project. Installation and network integration are carried out by the project's contractors." |
-| Smart poles reduce infrastructure clutter | "While Arak Lighting provides integration and maintenance, installation is typically handled by separate contractors." | "Arak Lighting supplies the poles and customises them to each project. Installation and network integration are handled by the project's contractors." |
+| What are smart poles | "While we supply, integrate, and maintain the poles, we do not handle installation." | "We supply the poles, customise them to each project and maintain them after handover. Installation and network integration are carried out by the project's contractors." |
+| Smart poles reduce infrastructure clutter | "While Arak Lighting provides integration and maintenance, installation is typically handled by separate contractors." | "Arak Lighting supplies the poles, customises them to each project and maintains them. Installation and network integration are handled by the project's contractors." |
 | Technical architecture of smart poles | "While Arak Lighting manages integration and maintenance, installation is generally performed by different contractors." | Same as the line above. |
 
 The media facade articles ("we work as a supplier: we do not carry out the
