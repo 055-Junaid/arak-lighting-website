@@ -44,6 +44,13 @@
 .photoTools button:disabled { opacity: .35; cursor: default; }
 .upload { border: 1px dashed var(--rule); padding: 22px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: var(--blog-ui); }
 .upload input { font-size: var(--blog-ui); }
+.dangerFill.dangerFill { background: #812c2c; border-color: #812c2c; color: white; }
+.search { display: flex; gap: 10px; margin-block: 28px 4px; }
+.search input { flex: 1; min-width: 0; border: 1px solid var(--rule); padding: 11px 14px; font: 400 var(--blog-ui)/1.5 var(--font-plex-sans), sans-serif; background: white; }
+.search input:focus, .search select:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+.search select { border: 1px solid var(--rule); padding: 0 12px; font: inherit; font-size: var(--blog-ui); background: white; }
+.searchNote { margin: 12px 0 0; font-size: var(--blog-small); color: var(--muted); }
+.searchNote button { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .hint { font-size: var(--blog-small); color: var(--muted); line-height: 1.6; margin: 0; }
 
 @media (max-width: 960px) {

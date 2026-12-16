@@ -1,12 +1,15 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { deleteProjectAction, saveProjectAction, uploadProjectImageAction } from "@/lib/projects/actions";
 import { slugify, type ProjectActionResult, type ProjectImage, type ProjectRecord } from "@/lib/projects/types";
 import { MAX_BLOG_IMAGE_BYTES, MAX_BLOG_IMAGE_LABEL } from "@/lib/blog/types";
 import shared from "@/components/blog/Blogs.module.css";
 import team from "@/components/blog/Team.module.css";
+import { EditorDialog } from "@/components/blog/EditorDialog";
+import dialog from "@/components/blog/Editor.module.css";
 import styles from "./ProjectsAdmin.module.css";
 
 /**
@@ -15,14 +18,22 @@ import styles from "./ProjectsAdmin.module.css";
  * JSON in a hidden field, so captions and the order travel with the save.
  */
 export function ProjectEditor({ project, justCreated }: { project?: ProjectRecord; justCreated?: boolean }) {
-  const [state, action, pending] = useActionState<ProjectActionResult, FormData>(saveProjectAction, justCreated ? { success: project?.status === "published" ? "Published. The project is now on the website." : "Saved as a draft. Add photographs, then publish when it’s ready." } : {});
+  const [dirty, setDirty] = useState(false);
+  // Changes count as saved only once the server accepts them.
+  const [state, action, pending] = useActionState<ProjectActionResult, FormData>(async (previous, form) => {
+    const result = await saveProjectAction(previous, form);
+    if (!result.error) setDirty(false);
+    return result;
+  }, justCreated ? { success: project?.status === "published" ? "Published. The project is now on the website." : "Saved as a draft. Add photographs, then publish when it’s ready." } : {});
   const [gallery, setGallery] = useState<ProjectImage[]>(project?.gallery ?? []);
   const [kind, setKind] = useState(project?.kind ?? "showcase");
   const [slug, setSlug] = useState(project?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(project));
   const [uploading, setUploading] = useState(0);
   const [uploadError, setUploadError] = useState("");
-  const [dirty, setDirty] = useState(false);
+  const [confirm, setConfirm] = useState<null | "save" | "unpublish" | "delete">(null);
+  const [leaving, setLeaving] = useState<null | (() => void)>(null);
+  const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const replaceInput = useRef<HTMLInputElement>(null);
   const [replaceAt, setReplaceAt] = useState<number | null>(null);
@@ -31,6 +42,39 @@ export function ProjectEditor({ project, justCreated }: { project?: ProjectRecor
   const status = state.status ?? project?.status ?? "draft";
   const updatedAt = state.updatedAt ?? project?.updatedAt ?? "";
   const published = status === "published";
+  const unsaved = dirty || uploading > 0 || replacing !== null;
+
+  // With unsaved changes, any way out of the page asks first: closing or
+  // reloading the tab, a link anywhere on the page, or Sign out.
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setLeaving(() => () => router.push(url.pathname + url.search + url.hash));
+    };
+    const onSubmit = (event: SubmitEvent) => {
+      const form = event.target as HTMLFormElement;
+      if (form.dataset.projectForm !== undefined) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setLeaving(() => () => form.requestSubmit());
+    };
+    window.addEventListener("beforeunload", warn);
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("submit", onSubmit, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("submit", onSubmit, true);
+    };
+  }, [unsaved, router]);
 
   const changeGallery = (next: ProjectImage[]) => { setGallery(next); setDirty(true); };
   const move = (from: number, to: number) => {
@@ -82,12 +126,20 @@ export function ProjectEditor({ project, justCreated }: { project?: ProjectRecor
     const image = result.image;
     setGallery((g) => { setDirty(true); return g.map((old, j) => (j === i ? { ...old, src: image.src, w: image.w, h: image.h } : old)); });
   }
+  // A missing required field would otherwise be pointed out behind the open dialog.
+  const checkFields = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const form = document.getElementById("project-form") as HTMLFormElement | null;
+    if (!form || form.checkValidity()) return;
+    event.preventDefault();
+    setConfirm(null);
+    setTimeout(() => form.reportValidity(), 0);
+  };
   const pickReplacement = (i: number) => { setReplaceAt(i); replaceInput.current?.click(); };
 
   return (
     <>
       <Link href="/team/projects" className={shared.back}>← All projects</Link>
-      <form action={action} onChange={() => setDirty(true)} onSubmit={() => setDirty(false)}>
+      <form id="project-form" data-project-form action={action} onChange={() => setDirty(true)} onSubmit={() => setConfirm(null)}>
         <input type="hidden" name="id" value={project?.id ?? ""} />
         <input type="hidden" name="updatedAt" value={updatedAt} />
         <input type="hidden" name="gallery" value={JSON.stringify(gallery)} />
@@ -198,30 +250,72 @@ export function ProjectEditor({ project, justCreated }: { project?: ProjectRecor
               <small>arak-sa.com/projects/{slug || "…"}</small>
             </label>
             <div className={styles.buttons}>
-              {published ? (
-                <>
-                  <button className={shared.button} name="intent" value="publish" disabled={pending || uploading > 0}>{pending ? "Saving…" : "Save changes"}</button>
-                  <button className={shared.secondary} name="intent" value="unpublish" disabled={pending || uploading > 0}>Unpublish</button>
-                </>
-              ) : (
-                <>
-                  <button className={shared.button} name="intent" value="publish" disabled={pending || uploading > 0}>{pending ? "Saving…" : "Publish"}</button>
-                  <button className={shared.secondary} name="intent" value="save" disabled={pending || uploading > 0}>Save draft</button>
-                </>
-              )}
+              {/* Both open a question first; nothing in the form submits on Enter. */}
+              <button type="button" className={shared.button} onClick={() => setConfirm("save")} disabled={pending || uploading > 0 || replacing !== null}>{pending ? "Saving…" : "Save"}</button>
+              {published && <button type="button" className={shared.secondary} onClick={() => setConfirm("unpublish")} disabled={pending || uploading > 0 || replacing !== null}>Unpublish</button>}
             </div>
-            {dirty && <p className={styles.hint}>You have unsaved changes.</p>}
+            <p className={styles.hint} role="status">{pending ? "Saving…" : uploading > 0 || replacing !== null ? "Wait for the photos to finish uploading." : dirty ? "You have unsaved changes." : project ? (published ? "All changes saved. The project is live." : "All changes saved as a draft.") : ""}</p>
             {published && kind === "showcase" && gallery.length > 0 && project && <Link className={styles.hint} href={`/projects/${project.slug}`} target="_blank">View on the website ↗</Link>}
           </aside>
         </div>
       </form>
       {project && (
-        <form action={deleteProjectAction} onSubmit={(e) => { if (!confirm(`Delete “${project.name}”? It is removed from the website and cannot be restored.`)) e.preventDefault(); }} className={team.editorFooter}>
+        <form id="project-delete-form" data-project-form action={deleteProjectAction} className={team.editorFooter}>
           <input type="hidden" name="id" value={project.id} />
           <input type="hidden" name="updatedAt" value={updatedAt} />
           <p>Deleting removes the project and its uploaded photographs.</p>
-          <button className={styles.danger}>Delete this project</button>
+          <button type="button" className={styles.danger} onClick={() => setConfirm("delete")}>Delete this project</button>
         </form>
+      )}
+
+      {confirm === "save" && (
+        <EditorDialog title={published ? "Save changes?" : "Save this project?"} onClose={() => setConfirm(null)}>
+          <div className={dialog.dialogFields}>
+            <p>{published ? "The project is live, so your changes appear on the website as soon as they are saved." : "Save it as a draft that only the team can see, or save it and publish it on the website now."}</p>
+            <div className={dialog.buttons}>
+              {published
+                ? <button type="submit" form="project-form" onClick={checkFields} name="intent" value="save" className={dialog.primary}>Save changes</button>
+                : <>
+                    <button type="submit" form="project-form" onClick={checkFields} name="intent" value="publish" className={dialog.primary}>Save and publish</button>
+                    <button type="submit" form="project-form" onClick={checkFields} name="intent" value="save" className={dialog.quietButton}>Save only</button>
+                  </>}
+              <button type="button" className={dialog.quietButton} onClick={() => setConfirm(null)}>Cancel</button>
+            </div>
+          </div>
+        </EditorDialog>
+      )}
+      {confirm === "unpublish" && (
+        <EditorDialog title="Unpublish this project?" onClose={() => setConfirm(null)}>
+          <div className={dialog.dialogFields}>
+            <p>It is taken off the website and kept here as a draft{dirty ? ", with your latest changes saved" : ""}. You can publish it again at any time.</p>
+            <div className={dialog.buttons}>
+              <button type="submit" form="project-form" onClick={checkFields} name="intent" value="unpublish" className={dialog.primary}>Unpublish</button>
+              <button type="button" className={dialog.quietButton} onClick={() => setConfirm(null)}>Cancel</button>
+            </div>
+          </div>
+        </EditorDialog>
+      )}
+      {confirm === "delete" && project && (
+        <EditorDialog title="Delete this project?" onClose={() => setConfirm(null)}>
+          <div className={dialog.dialogFields}>
+            <p>“{project.name}” and its uploaded photographs are removed from the website and from this workspace. This cannot be undone.</p>
+            <div className={dialog.buttons}>
+              <button type="submit" form="project-delete-form" className={`${dialog.primary} ${styles.dangerFill}`} onClick={() => setDirty(false)}>Delete</button>
+              <button type="button" className={dialog.quietButton} onClick={() => setConfirm(null)}>Cancel</button>
+            </div>
+          </div>
+        </EditorDialog>
+      )}
+      {leaving && (
+        <EditorDialog title="Leave without saving?" onClose={() => setLeaving(null)}>
+          <div className={dialog.dialogFields}>
+            <p>{uploading > 0 || replacing !== null ? "Photos are still uploading, and" : "You have"} changes that haven’t been saved. If you leave now, they are lost.</p>
+            <div className={dialog.buttons}>
+              <button type="button" className={dialog.primary} onClick={() => setLeaving(null)}>Keep editing</button>
+              <button type="button" className={dialog.quietButton} onClick={() => { const go = leaving; setDirty(false); setLeaving(null); go(); }}>Leave without saving</button>
+            </div>
+          </div>
+        </EditorDialog>
       )}
     </>
   );
