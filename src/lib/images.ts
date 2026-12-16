@@ -17,3 +17,13 @@
  * next.config.ts, or Next silently serves 75 instead.
  */
 export const PHOTO_QUALITY = 60;
+
+/**
+ * True for an AI-generated frame. Every one lives under /public/generated/,
+ * so the path is the record: a generated image cannot be added anywhere on
+ * the site without this catching it. Wherever one is drawn it carries an
+ * "Illustration" tag, so it is never read as a photograph of delivered work.
+ */
+export const isIllustration = (src: string) => src.startsWith("/generated/");
+
+export const ILLUSTRATION_LABEL = { en: "Illustration", ar: "صورة توضيحية" } as const;

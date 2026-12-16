@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useLang } from "@/lib/lang";
 import { localePath } from "@/lib/site";
-import { FEATURED_PROJECTS, type FeaturedProject } from "@/lib/projects-data";
+import { useProjects } from "@/lib/projects/context";
+import type { ProjectCardData } from "@/lib/projects/catalog";
 import { PhotoSlot } from "@/components/PhotoSlot";
 import { Reveal } from "@/components/Reveal";
 import styles from "./ProjectCards.module.css";
@@ -34,11 +35,18 @@ export function ProjectCards({
   eager?: boolean;
 }) {
   const { lang } = useLang();
-  const selected = slugs
+  const { cards } = useProjects();
+  // A named project the team has since unpublished or renamed drops out, and
+  // the next published projects take its place so a teaser keeps its count.
+  const named = slugs
     ? slugs
-        .map((slug) => FEATURED_PROJECTS.find((p) => p.slug === slug))
-        .filter((p): p is FeaturedProject => Boolean(p))
-    : FEATURED_PROJECTS;
+        .map((slug) => cards.find((p) => p.slug === slug))
+        .filter((p): p is ProjectCardData => Boolean(p))
+    : cards;
+  const selected =
+    slugs && named.length < slugs.length
+      ? [...named, ...cards.filter((p) => p.image && !named.includes(p))].slice(0, slugs.length)
+      : named;
   const pool = imagesOnly ? selected.filter((p) => p.image) : selected;
   const projects = limit ? pool.slice(0, limit) : pool;
 
@@ -65,11 +73,11 @@ function Card({
   eager,
   ar,
 }: {
-  project: FeaturedProject;
+  project: ProjectCardData;
   eager: boolean;
   ar: boolean;
 }) {
-  const extras = project.gallery.length - 1;
+  const extras = project.photoCount - 1;
 
   return (
     <>

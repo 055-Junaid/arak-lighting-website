@@ -400,13 +400,13 @@ export function SmartPolesView() {
               <div>
                 <span className={styles.eyebrow}>{ar ? "دورنا" : "Our role"}</span>
                 <h2 className={styles.sectionTitle}>
-                  {ar ? "كيف تنفّذ أراك المشروع" : "How ARAK delivers it"}
+                  {ar ? "ما تقدّمه أراك" : "What ARAK does"}
                 </h2>
               </div>
               <p className={styles.sectionNote}>
                 {ar
-                  ? "العمود الذكي يلامس الإضاءة والأعمال المدنية والتيار الخفيف والشبكات وعمليات المدينة. ونحن نتولّى الخمسة جميعًا، حتى لا يجد العميل نفسه حكمًا بين أربعة مقاولين حين تنقطع كاميرا عن الشبكة."
-                  : "A smart pole touches lighting, civil works, low current, networking and city operations. We hold all five so the client is not left arbitrating between four contractors when a camera drops off the network."}
+                  ? "تورّد أراك الأعمدة وتخصّصها لكل مشروع. أمّا التركيب والأعمال المدنية وربط الشبكات فيتولّاها مقاولو المشروع، ونزوّدهم بالمخططات والبيانات التي يحتاجونها."
+                  : "ARAK supplies the poles and customises them to the project. Installation, civil works and network integration sit with the project's contractors, and we give them the drawings and data they need."}
               </p>
             </div>
           </Reveal>

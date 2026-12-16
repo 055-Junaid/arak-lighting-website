@@ -6,7 +6,7 @@ import { useFocusTrap } from "@/lib/focus-trap";
 import { useLang } from "@/lib/lang";
 import type { GalleryImage } from "@/lib/project-galleries";
 import styles from "./ProjectGallery.module.css";
-import { PHOTO_QUALITY } from "@/lib/images";
+import { ILLUSTRATION_LABEL, PHOTO_QUALITY, isIllustration } from "@/lib/images";
 
 export function ProjectGallery({
   images,
@@ -50,10 +50,21 @@ export function ProjectGallery({
   /** What photograph `i` is called, wherever it has to be named. */
   const describe = (i: number) => {
     const caption = captions?.[i];
-    if (caption) return ar ? caption.ar : caption.en;
+    const text = caption && (ar ? caption.ar || caption.en : caption.en || caption.ar);
+    if (text) return text;
     return ar
       ? `${projectName}، صورة ${i + 1} من ${images.length}`
       : `${projectName}, photograph ${i + 1} of ${images.length}`;
+  };
+
+  /** The tag an AI-generated frame carries, or null for a photograph. */
+  const tagFor = (i: number) =>
+    isIllustration(images[i].src) ? (ar ? ILLUSTRATION_LABEL.ar : ILLUSTRATION_LABEL.en) : null;
+
+  /** Alt text: says up front when the frame is an illustration, not a photograph. */
+  const altFor = (i: number) => {
+    const tag = tagFor(i);
+    return tag ? `${tag}: ${describe(i)}` : describe(i);
   };
 
   const close = useCallback(() => setOpen(null), []);
@@ -112,9 +123,10 @@ export function ProjectGallery({
               <Image
                 quality={PHOTO_QUALITY}
                 src={image.src}
-                alt={describe(i)}
+                alt={altFor(i)}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw"
+                unoptimized={image.src.startsWith("/blog-media/")}
                 loading={eager && i < 3 ? "eager" : "lazy"}
               />
             </button>
@@ -123,7 +135,12 @@ export function ProjectGallery({
           return captions ? (
             <figure key={image.src} className={styles.figure}>
               {tile}
-              <figcaption className={styles.caption}>{describe(i)}</figcaption>
+              {(captions[i]?.en || captions[i]?.ar || tagFor(i)) && (
+                <figcaption className={styles.caption}>
+                  {tagFor(i) && <span className={styles.tag}>{tagFor(i)}</span>}
+                  {(captions[i]?.en || captions[i]?.ar) && describe(i)}
+                </figcaption>
+              )}
             </figure>
           ) : (
             tile
@@ -196,7 +213,8 @@ export function ProjectGallery({
             <Image
               quality={PHOTO_QUALITY}
               src={active.src}
-              alt={describe(open)}
+              alt={altFor(open)}
+              unoptimized={active.src.startsWith("/blog-media/")}
               fill
               sizes="(max-width: 640px) 100vw, 90vw"
               // Clicks on the photo itself shouldn't dismiss the overlay.
@@ -209,6 +227,7 @@ export function ProjectGallery({
           <span className={styles.counter} dir="ltr">
             {open + 1} / {images.length}
           </span>
+          {tagFor(open) && <span className={styles.lightboxTag}>{tagFor(open)}</span>}
         </div>
       )}
     </>

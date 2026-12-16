@@ -444,38 +444,24 @@ export const POLE_LAYERS = [
 export const ARAK_ROLE = [
   {
     no: "01",
-    title: "Survey and design",
-    arTitle: "المسح والتصميم",
-    body: "Pole spacing, mounting heights, uniformity and glare calculations, plus a services schedule that says exactly which devices go on which pole. We produce the drawings the consultant and the municipality both need to sign.",
-    arBody: "تباعد الأعمدة وارتفاعات التركيب وحسابات الانتظامية والوهج، مع جدول خدمات يحدّد بدقّة أي الأجهزة تُركَّب على أي عمود. ننتج المخططات التي يحتاج الاستشاري والأمانة إلى اعتمادها معًا.",
+    title: "Selection and specification",
+    arTitle: "الاختيار والمواصفات",
+    body: "We help choose the design, height and device payload for each street, and give the consultant and the contractor the drawings and data sheets they need for approval.",
+    arBody: "نساعد في اختيار التصميم والارتفاع وحزمة الأجهزة لكل شارع، ونزوّد الاستشاري والمقاول بالمخططات وصحائف البيانات التي يحتاجانها للاعتماد.",
   },
   {
     no: "02",
+    title: "Customisation",
+    arTitle: "التخصيص",
+    body: "Heights, finishes, colours and the device payload are set per project: which poles carry cameras, which carry signage, and which carry only light.",
+    arBody: "تُحدَّد الارتفاعات والتشطيبات والألوان وحزمة الأجهزة لكل مشروع: أيّ الأعمدة يحمل كاميرات، وأيّها يحمل لوحات، وأيّها يحمل الإضاءة وحدها.",
+  },
+  {
+    no: "03",
     title: "Supply",
     arTitle: "التوريد",
     body: "Direct supply of the C°LB Smart Light Pole Series with the luminaires, gateways, cameras, sensors and display panels each design carries. Procurement, shipping, customs and phased delivery are handled by our project team.",
     arBody: "توريد مباشر لسلسلة أعمدة الإضاءة الذكية C°LB بما تحمله من وحدات إضاءة وبوابات وكاميرات وأجهزة استشعار ولوحات عرض لكل تصميم. ويتولّى فريق المشاريع لدينا الشراء والشحن والتخليص الجمركي والتسليم على مراحل.",
-  },
-  {
-    no: "03",
-    title: "Civil works and installation",
-    arTitle: "الأعمال المدنية والتركيب",
-    body: "Foundations, ducting, cabling and erection, coordinated with the road or landscape contractor so the poles go in once, at the right level, on the programme everyone else is working to.",
-    arBody: "الأساسات والتمديدات والكابلات ونصب الأعمدة، بالتنسيق مع مقاول الطرق أو تنسيق المواقع بحيث تُركَّب الأعمدة مرّة واحدة، على المنسوب الصحيح، ووفق البرنامج الزمني الذي يعمل عليه الجميع.",
-  },
-  {
-    no: "04",
-    title: "Integration and commissioning",
-    arTitle: "التكامل والتشغيل",
-    body: "Gateway provisioning, device addressing, network configuration and control-centre integration. We commission the whole pole as one asset, not as nine separate devices that happen to share a shaft.",
-    arBody: "تهيئة البوابات وعنونة الأجهزة وضبط الشبكة والتكامل مع مركز التحكّم. نُشغّل العمود بالكامل كأصلٍ واحد، لا كتسعة أجهزة منفصلة تتشارك عمودًا واحدًا.",
-  },
-  {
-    no: "05",
-    title: "Operation and maintenance",
-    arTitle: "التشغيل والصيانة",
-    body: "Spares, firmware, fault response and reporting after handover. Fifty years of after-sale support on lighting is the reason clients let us put this much of the street on one pole.",
-    arBody: "قطع الغيار والبرامج الثابتة والاستجابة للأعطال والتقارير بعد التسليم. خمسون عامًا من الدعم بعد البيع في مجال الإضاءة هي السبب الذي يجعل عملاءنا يضعون هذا القدر من الشارع على عمود واحد.",
   },
 ];
 

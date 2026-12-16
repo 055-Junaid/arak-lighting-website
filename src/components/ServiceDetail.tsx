@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLang } from "@/lib/lang";
 import { localePath } from "@/lib/site";
-import { PHOTO_QUALITY } from "@/lib/images";
+import { ILLUSTRATION_LABEL, PHOTO_QUALITY, isIllustration } from "@/lib/images";
 import type { Service } from "@/lib/services-data";
 import type { ServiceDetail as Detail } from "@/lib/service-details";
 import { PROJECT_ROWS } from "@/lib/projects-data";
@@ -103,12 +103,19 @@ export function ServiceDetail({
               <Image
                 quality={PHOTO_QUALITY}
                 src={detail.hero.src}
-                alt={ar ? detail.hero.arCaption : detail.hero.caption}
+                alt={
+                  isIllustration(detail.hero.src)
+                    ? `${ar ? ILLUSTRATION_LABEL.ar : ILLUSTRATION_LABEL.en}: ${ar ? detail.hero.arCaption : detail.hero.caption}`
+                    : ar ? detail.hero.arCaption : detail.hero.caption
+                }
                 fill
                 loading="eager" fetchPriority="high"
                 sizes="(max-width: 1000px) 100vw, 48vw"
                 className={styles.heroImg}
               />
+              {isIllustration(detail.hero.src) && (
+                <span className={styles.heroTag}>{ar ? ILLUSTRATION_LABEL.ar : ILLUSTRATION_LABEL.en}</span>
+              )}
             </div>
           </div>
 
@@ -194,9 +201,11 @@ export function ServiceDetail({
                         alt={ar ? app.image.arCaption : app.image.caption}
                         sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw"
                       />
-                      {app.stock && (
+                      {app.stock ? (
                         <span className={styles.appTag}>{ar ? "صورة توضيحية" : "Illustrative"}</span>
-                      )}
+                      ) : isIllustration(app.image.src) ? (
+                        <span className={styles.appTag}>{ar ? ILLUSTRATION_LABEL.ar : ILLUSTRATION_LABEL.en}</span>
+                      ) : null}
                     </div>
                     <h3 className={styles.appTitle}>{ar ? app.arTitle : app.title}</h3>
                     <p className={styles.appBody}>{ar ? app.arBody : app.body}</p>

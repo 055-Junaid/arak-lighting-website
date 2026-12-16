@@ -2,7 +2,7 @@ import { publishedPosts } from "@/lib/blog/storage";
 import { blogPath } from "@/lib/blog/types";
 import type { MetadataRoute } from "next";
 import { LOCALES, ROUTES, localePath, url } from "@/lib/site";
-import { FEATURED_PROJECTS } from "@/lib/projects-data";
+import { projectCatalog } from "@/lib/projects/store";
 import { POLES } from "@/lib/smart-poles-data";
 import { SERVICES } from "@/lib/services-data";
 
@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Mirrors the filter in projects/[slug]: a project without photography has
   // no page, so listing it would publish a 404.
-  const projects = FEATURED_PROJECTS.filter((p) => p.gallery.length > 0).flatMap((p) =>
+  const projects = (await projectCatalog()).featured.filter((p) => p.gallery.length > 0).flatMap((p) =>
     entry(`/projects/${p.slug}`, 0.6, "yearly")
   );
 
