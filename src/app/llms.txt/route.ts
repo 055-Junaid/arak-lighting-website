@@ -117,7 +117,7 @@ export async function GET() {
     line(),
     `- [Home](${url("/")}): what the company does, in brief.`,
     `- [Services](${url("/services")}): the ten service lines in full, and how a project runs from brief to handover. Each line above has a page of its own.`,
-    `- [Smart Poles](${url("/services/smart-poles")}): the C°LB Smart Light Pole Series, which ARAK supplies and customises to each project (installation and network integration are by the project's contractors): ${POLE_DESIGN_COUNT} designs, from ornamental to smart-city.`,
+    `- [Smart Poles](${url("/services/smart-poles")}): the C°LB Smart Light Pole Series, which ARAK supplies, customises to each project and maintains (installation and network integration are by the project's contractors): ${POLE_DESIGN_COUNT} designs, from ornamental to smart-city.`,
     `- [Projects](${url("/projects")}): delivered work, with photographs and scope.`,
     `- [About](${url("/about")}): history from 1976, structure, and how the company works.`,
     `- [Contact](${url("/contact")}): showroom address, map, phone, and an enquiry form.`,

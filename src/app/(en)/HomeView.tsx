@@ -216,8 +216,8 @@ export function HomeView() {
             </h2>
             <p className={styles.poleBandBody}>
               {ar
-                ? "إنارة الشوارع هي البنية التحتية الوحيدة التي تقف كل خمسين مترًا، بالكهرباء عند قاعدتها وإطلالة مباشرة على الطريق. نحوّل هذا العمود إلى منصة تجمع الإضاءة وشبكات الجيل الخامس والكاميرات وأجهزة الاستشعار واللوحات الرقمية ونداء الطوارئ، نورّدها ونخصّصها لكل مشروع في مختلف أنحاء المملكة."
-                : "Street lighting is the only infrastructure that already stands every fifty metres, with power at the base and a clear view of the road. We turn that mast into a platform carrying light, 5G, cameras, sensors, signage and emergency call, supplied and customised to each project across the Kingdom."}
+                ? "إنارة الشوارع هي البنية التحتية الوحيدة التي تقف كل خمسين مترًا، بالكهرباء عند قاعدتها وإطلالة مباشرة على الطريق. نحوّل هذا العمود إلى منصة تجمع الإضاءة وشبكات الجيل الخامس والكاميرات وأجهزة الاستشعار واللوحات الرقمية ونداء الطوارئ، نورّدها ونخصّصها لكل مشروع ونتولّى صيانتها في مختلف أنحاء المملكة."
+                : "Street lighting is the only infrastructure that already stands every fifty metres, with power at the base and a clear view of the road. We turn that mast into a platform carrying light, 5G, cameras, sensors, signage and emergency call, supplied, customised and maintained across the Kingdom."}
             </p>
             <Link href={localePath("/services/smart-poles", lang)} className={styles.poleBandCta}>
               {ar ? "استعرض سلسلة الأعمدة الذكية" : "See the smart pole series"}

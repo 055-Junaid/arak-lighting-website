@@ -1,6 +1,6 @@
 import { ogCard, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og";
 
-export const alt = "The C°LB Smart Light Pole Series supplied by ARAK";
+export const alt = "The C°LB Smart Light Pole Series supplied and maintained by ARAK";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

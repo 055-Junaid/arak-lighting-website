@@ -405,8 +405,8 @@ export function SmartPolesView() {
               </div>
               <p className={styles.sectionNote}>
                 {ar
-                  ? "تورّد أراك الأعمدة وتخصّصها لكل مشروع. أمّا التركيب والأعمال المدنية وربط الشبكات فيتولّاها مقاولو المشروع، ونزوّدهم بالمخططات والبيانات التي يحتاجونها."
-                  : "ARAK supplies the poles and customises them to the project. Installation, civil works and network integration sit with the project's contractors, and we give them the drawings and data they need."}
+                  ? "تورّد أراك الأعمدة وتخصّصها لكل مشروع وتتولّى صيانتها بعد التسليم. أمّا التركيب والأعمال المدنية وربط الشبكات فيتولّاها مقاولو المشروع، ونزوّدهم بالمخططات والبيانات التي يحتاجونها."
+                  : "ARAK supplies the poles, customises them to the project and maintains them after handover. Installation, civil works and network integration sit with the project's contractors, and we give them the drawings and data they need."}
               </p>
             </div>
           </Reveal>
