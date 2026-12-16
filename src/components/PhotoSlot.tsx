@@ -30,6 +30,8 @@ export function PhotoSlot({
         sizes={sizes}
         style={{ objectFit: "cover" }}
         loading={eager ? "eager" : "lazy"}
+        // Team uploads are already resized WebP served by the site itself.
+        unoptimized={src.startsWith("/blog-media/")}
       />
     </div>
   );

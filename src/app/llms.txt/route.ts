@@ -1,6 +1,6 @@
 import { COMPANY, SITE_NAME, SITE_TAGLINE, url } from "@/lib/site";
 import { SERVICES, SMART_POLES } from "@/lib/services-data";
-import { FEATURED_PROJECTS, PROJECT_ROWS } from "@/lib/projects-data";
+import { projectCatalog } from "@/lib/projects/store";
 import { POLE_DESIGN_COUNT } from "@/lib/smart-poles-data";
 import { STATS } from "@/lib/about-data";
 
@@ -38,14 +38,16 @@ import { STATS } from "@/lib/about-data";
  * list cannot drift away from the pages they describe.
  */
 
-export const dynamic = "force-static";
+// Static, refreshed when the team saves a project and at most hourly otherwise.
+export const revalidate = 3600;
 
 const line = (s = "") => s;
 
 /** A headline figure by its About-page label, so the two cannot disagree. */
 const stat = (label: string) => STATS.find((s) => s.en === label)?.value ?? "";
 
-export function GET() {
+export async function GET() {
+  const { featured: FEATURED_PROJECTS, rows: PROJECT_ROWS } = await projectCatalog();
   const services = SERVICES.map((s) => `- [${s.en}](${url(`/services/${s.slug}`)}): ${s.lead}`);
 
   // Named clients carry more weight than a count. These are the projects with
@@ -115,7 +117,7 @@ export function GET() {
     line(),
     `- [Home](${url("/")}): what the company does, in brief.`,
     `- [Services](${url("/services")}): the ten service lines in full, and how a project runs from brief to handover. Each line above has a page of its own.`,
-    `- [Smart Poles](${url("/services/smart-poles")}): the C°LB Smart Light Pole Series ARAK supplies, installs, integrates and maintains: ${POLE_DESIGN_COUNT} designs, from ornamental to smart-city.`,
+    `- [Smart Poles](${url("/services/smart-poles")}): the C°LB Smart Light Pole Series, which ARAK supplies and customises to each project (installation and network integration are by the project's contractors): ${POLE_DESIGN_COUNT} designs, from ornamental to smart-city.`,
     `- [Projects](${url("/projects")}): delivered work, with photographs and scope.`,
     `- [About](${url("/about")}): history from 1976, structure, and how the company works.`,
     `- [Contact](${url("/contact")}): showroom address, map, phone, and an enquiry form.`,

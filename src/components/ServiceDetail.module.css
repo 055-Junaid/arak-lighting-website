@@ -190,6 +190,19 @@
 
 /* Same marker the gallery prints, on the one image that is not in the gallery.
    Sits inside the frame because the hero has no caption line to hang it on. */
+.heroTag {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
+  font: 500 9.5px/1 var(--font-plex-sans), sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: rgba(17, 17, 17, 0.62);
+  padding: 7px 9px;
+  pointer-events: none;
+}
+
 /* ---------- Fact rail ---------- */
 
 .facts {

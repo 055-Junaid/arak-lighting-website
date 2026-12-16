@@ -1,5 +1,9 @@
 import { projectParams, projectMetadata, ProjectRoute } from "@/lib/detail-routes";
 
+// Projects are edited by the team in /team/projects; saving refreshes these
+// pages at once, and the interval is a backstop.
+export const revalidate = 300;
+
 export const generateStaticParams = projectParams;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {

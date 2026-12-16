@@ -337,8 +337,8 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
       arEyebrow: "من مشاريعنا",
       title: "What it looks like",
       arTitle: "كيف يبدو ذلك",
-      note: "Photographs from delivered projects in Riyadh. Click any frame to see it full size.",
-      arNote: "صور من مشاريع سُلِّمت في الرياض. اضغط أي صورة لعرضها بالحجم الكامل.",
+      note: "Photographs from delivered projects in Riyadh, with illustrations alongside them. Click any frame to see it full size.",
+      arNote: "صور من مشاريع سُلِّمت في الرياض، ومعها صور توضيحية. اضغط أي صورة لعرضها بالحجم الكامل.",
     },
     gallery: [
       photo(
@@ -637,8 +637,8 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
       {
         q: "Does ARAK supply smart poles?",
         arQ: "هل تورّد أراك أعمدة إنارة ذكية؟",
-        a: "Yes. ARAK supplies the C°LB Smart Light Pole Series, twenty designs that can carry smart lighting, cameras, environmental sensors, emergency call, 5G small cells, public WiFi, digital displays and public address, and installs, integrates and maintains them.",
-        arA: "نعم. تورّد أراك سلسلة أعمدة الإنارة الذكية C°LB بعشرين تصميمًا يمكن أن تحمل الإضاءة الذكية والكاميرات وأجهزة استشعار البيئة ونداء الطوارئ وخلايا الجيل الخامس والواي فاي العام والشاشات الرقمية والبثّ العام، وتتولّى تركيبها ودمجها وصيانتها.",
+        a: "Yes. ARAK supplies the C°LB Smart Light Pole Series, twenty designs that can carry smart lighting, cameras, environmental sensors, emergency call, 5G small cells, public WiFi, digital displays and public address, customised to each project. Installation and network integration are carried out by the project's contractors.",
+        arA: "نعم. تورّد أراك سلسلة أعمدة الإنارة الذكية C°LB بعشرين تصميمًا يمكن أن تحمل الإضاءة الذكية والكاميرات وأجهزة استشعار البيئة ونداء الطوارئ وخلايا الجيل الخامس والواي فاي العام والشاشات الرقمية والبثّ العام، مخصّصةً لكل مشروع. أمّا التركيب وربط الشبكات فيتولّاهما مقاولو المشروع.",
       },
     ],
   },
@@ -1066,12 +1066,12 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
       },
     ],
     galleryHead: {
-      eyebrow: "From our work",
-      arEyebrow: "من مشاريعنا",
-      title: "What it looks like",
-      arTitle: "كيف يبدو ذلك",
-      note: "Photographs from delivered projects in Riyadh, with illustrations alongside them. Click any frame to see it full size.",
-      arNote: "صور من مشاريع سُلِّمت في الرياض، ومعها صور توضيحية. اضغط أي صورة لعرضها بالحجم الكامل.",
+      eyebrow: "How it runs",
+      arEyebrow: "كيف يُدار",
+      title: "The work behind the dates",
+      arTitle: "العمل الذي تقوم عليه المواعيد",
+      note: "Illustrations of how a lighting package is coordinated. These are not photographs of delivered work. Click any frame to see it full size.",
+      arNote: "صور توضيحية لطريقة تنسيق حزمة الإضاءة، وليست صورًا من مشاريع سُلِّمت. اضغط أي صورة لعرضها بالحجم الكامل.",
     },
     gallery: [
       photo(

@@ -86,3 +86,9 @@
 .altTitle { margin: -4px 0 8px; font-size: 15px; color: var(--muted); text-align: left; }
 .versionImport { align-self: center; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .versionImport:hover { color: var(--ink); }
+
+/* Blogs / Projects switch in the team header. */
+.sections { display: flex; gap: 4px; margin-inline-start: 10px; font-size: var(--blog-ui); }
+.sections a { padding: 6px 12px; border: 1px solid transparent; color: var(--muted); }
+.sections a:hover { color: var(--ink); }
+.sections a[aria-current="page"] { color: var(--ink); border-color: var(--rule); background: var(--paper); }

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLang } from "@/lib/lang";
-import { PROJECT_ROWS } from "@/lib/projects-data";
+import { useProjects } from "@/lib/projects/context";
 import styles from "./ProjectsTable.module.css";
 
 type Filter = "all" | "fittings" | "controls";
@@ -61,7 +61,8 @@ export function ProjectsTable() {
     router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
   };
 
-  const rows = useMemo(() => PROJECT_ROWS.filter((r) => matches(r.category, filter)), [filter]);
+  const { rows: PROJECT_ROWS } = useProjects();
+  const rows = useMemo(() => PROJECT_ROWS.filter((r) => matches(r.category, filter)), [PROJECT_ROWS, filter]);
 
   const columns = [
     ar ? "م" : "No.",

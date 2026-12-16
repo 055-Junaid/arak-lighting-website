@@ -2,6 +2,9 @@ export interface GalleryImage {
   src: string;
   w: number;
   h: number;
+  /** Optional caption the team wrote in the projects editor. */
+  caption?: string;
+  arCaption?: string;
 }
 
 /**

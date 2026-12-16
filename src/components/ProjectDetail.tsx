@@ -126,6 +126,12 @@ export function ProjectDetail({
         <ProjectGallery
           eager
           images={project.gallery}
+          // Captions the team wrote for this project's photographs, if any.
+          captions={
+            project.gallery.some((g) => g.caption || g.arCaption)
+              ? project.gallery.map((g) => ({ en: g.caption || "", ar: g.arCaption || "" }))
+              : undefined
+          }
           projectName={
             ar
               ? `${project.arName}، ${project.arLoc}: ${project.arScope} من أراك`

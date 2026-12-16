@@ -62,9 +62,9 @@ export const CHAPTERS: Chapter[] = [
     no: "04",
     en: "Infrastructure, and what comes after it",
     ar: "البنية التحتية وما بعدها",
-    body: "Smart poles carrying lighting, cameras, 5G, sensors, signage and emergency call on a single mast are the newest line of work, delivered with our partner C°LB and aimed at the districts, corniches and cities being built under Vision 2030.",
+    body: "Smart poles carrying lighting, cameras, 5G, sensors, signage and emergency call on a single mast are the newest line of work, supplied with our partner C°LB and aimed at the districts, corniches and cities being built under Vision 2030.",
     arBody:
-      "الأعمدة الذكية التي تحمل الإضاءة والكاميرات والجيل الخامس وأجهزة الاستشعار واللوحات ونداء الطوارئ على عمود واحد هي أحدث خطوط عملنا، تُنفَّذ مع شريكنا C°LB وتستهدف الأحياء والكورنيشات والمدن التي تُبنى ضمن رؤية 2030.",
+      "الأعمدة الذكية التي تحمل الإضاءة والكاميرات والجيل الخامس وأجهزة الاستشعار واللوحات ونداء الطوارئ على عمود واحد هي أحدث خطوط عملنا، تُورَّد مع شريكنا C°LB وتستهدف الأحياء والكورنيشات والمدن التي تُبنى ضمن رؤية 2030.",
   },
 ];
 

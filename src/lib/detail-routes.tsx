@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { FEATURED_PROJECTS, getFeaturedProject } from "@/lib/projects-data";
+import { projectCatalog } from "@/lib/projects/store";
+import { WithProjects } from "@/components/WithProjects";
 import { getPole, getPoleNeighbours, FAMILY_LABEL, POLES } from "@/lib/smart-poles-data";
 import { SERVICES } from "@/lib/services-data";
 import { getServiceDetail } from "@/lib/service-details";
@@ -19,15 +20,17 @@ import { Breadcrumbs, FaqData, ProjectPageData, ServiceData } from "@/components
 
 /* ---------- Projects ---------- */
 
-/** Only projects that actually have photography get a page. */
-export const PHOTOGRAPHED = FEATURED_PROJECTS.filter((p) => p.gallery.length > 0);
-
-export function projectParams() {
-  return PHOTOGRAPHED.map((project) => ({ slug: project.slug }));
+/** Only published projects that actually have photography get a page. */
+async function photographed() {
+  return (await projectCatalog()).featured.filter((p) => p.gallery.length > 0);
 }
 
-export function projectMetadata(slug: string, locale: Locale) {
-  const project = getFeaturedProject(slug);
+export async function projectParams() {
+  return (await photographed()).map((project) => ({ slug: project.slug }));
+}
+
+export async function projectMetadata(slug: string, locale: Locale) {
+  const project = (await photographed()).find((p) => p.slug === slug);
   if (!project) return {};
   const ar = locale === "ar";
   return pageMetadata({
@@ -38,9 +41,10 @@ export function projectMetadata(slug: string, locale: Locale) {
   });
 }
 
-export function ProjectRoute({ slug, locale = "en" }: { slug: string; locale?: Locale }) {
-  const project = getFeaturedProject(slug);
-  if (!project || project.gallery.length === 0) notFound();
+export async function ProjectRoute({ slug, locale = "en" }: { slug: string; locale?: Locale }) {
+  const PHOTOGRAPHED = await photographed();
+  const project = PHOTOGRAPHED.find((p) => p.slug === slug);
+  if (!project) notFound();
   const ar = locale === "ar";
 
   const at = PHOTOGRAPHED.findIndex((p) => p.slug === project.slug);
@@ -208,12 +212,15 @@ export function ServiceRoute({ slug, locale = "en" }: { slug: string; locale?: L
           faqs={detail.faqs.map((faq) => (ar ? { q: faq.arQ, a: faq.arA } : { q: faq.q, a: faq.a }))}
         />
       )}
-      <ServiceDetail
-        service={service}
-        detail={detail}
-        previous={step(-1)}
-        next={step(1)}
-      />
+      {/* The project cards on a service page follow the team's projects editor. */}
+      <WithProjects>
+        <ServiceDetail
+          service={service}
+          detail={detail}
+          previous={step(-1)}
+          next={step(1)}
+        />
+      </WithProjects>
     </>
   );
 }
