@@ -83,7 +83,6 @@ export default function ServicesPage() {
                 <span className={styles.featureBadge}>
                   {ar ? "محور تركيزنا القادم" : "Where we are heading next"}
                 </span>
-                <span className={styles.featureNo}>{SMART_POLES.no}</span>
                 <h3 className={styles.featureTitle}>{ar ? SMART_POLES.ar : SMART_POLES.en}</h3>
                 <p className={styles.featureLead}>{ar ? SMART_POLES.arLead : SMART_POLES.lead}</p>
                 <p className={styles.featureBody}>{ar ? SMART_POLES.arBody : SMART_POLES.body}</p>

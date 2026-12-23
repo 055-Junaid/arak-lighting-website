@@ -1,0 +1,84 @@
+/* What the ELV page needs beyond ServiceDetail.module.css. Colours and type
+   come from the same tokens, so the page reads as one of the set. */
+
+/* The supplied picture is upright; the shared frame would crop it. */
+.heroArt {
+  aspect-ratio: 1000 / 1254;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 4.8vw, 84px);
+  align-items: start;
+}
+
+.four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(32px, 3.4vw, 56px) clamp(24px, 2.6vw, 44px);
+  margin-top: clamp(40px, 4.4vw, 62px);
+}
+
+.flushTitle {
+  margin-top: 0;
+}
+
+.capHead {
+  font: 500 clamp(19px, 1.7vw, 23px) / 1.28 var(--font-sora), sans-serif;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0 0 22px;
+}
+
+.steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.contact {
+  scroll-margin-top: var(--header-h);
+}
+
+.details {
+  margin: 34px 0 0;
+}
+
+.details dt {
+  font: 500 15px/1.5 var(--font-plex-sans), sans-serif;
+  color: var(--ink);
+}
+
+.details dd {
+  font: 400 15px/1.6 var(--font-plex-sans), sans-serif;
+  color: var(--muted);
+  margin: 2px 0 20px;
+}
+
+.details a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--hair);
+}
+
+@media (max-width: 1000px) {
+  /* Full width here, so the height is capped rather than following the ratio. */
+  .heroArt {
+    aspect-ratio: auto;
+    height: min(620px, 112vw);
+  }
+
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .four,
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .four,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

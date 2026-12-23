@@ -92,6 +92,7 @@ export function StructuredData({ lang }: { lang: Locale }) {
           "Home automation",
           "Hotel guest room management (GRMS)",
           "Smart poles",
+          "Extra-low voltage (ELV) systems",
           "3D projection mapping",
         ],
         // The service lines, each pointing at the Service node its own page
