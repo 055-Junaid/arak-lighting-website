@@ -4,6 +4,8 @@ import { WithProjects } from "@/components/WithProjects";
 import { getPole, getPoleNeighbours, FAMILY_LABEL, POLES } from "@/lib/smart-poles-data";
 import { SERVICES } from "@/lib/services-data";
 import { getServiceDetail } from "@/lib/service-details";
+import { ELV, ELV_SLUG } from "@/lib/elv-data";
+import { ElvDetail } from "@/components/ElvDetail";
 import { clampDescription, pageMetadata } from "@/lib/seo";
 import type { Locale } from "@/lib/site";
 import { ProjectDetail } from "@/components/ProjectDetail";
@@ -149,7 +151,7 @@ export function PoleRoute({ slug, locale = "en" }: { slug: string; locale?: Loca
 /* ---------- Services ---------- */
 
 /**
- * The nine service lines get a page each. Smart Poles is deliberately absent:
+ * The ten service lines get a page each. Smart Poles is deliberately absent:
  * it is its own section at /services/smart-poles with a series index and
  * twenty designs under it, and a static segment wins over this dynamic one
  * anyway.
@@ -167,9 +169,9 @@ export function serviceMetadata(slug: string, locale: Locale) {
     // The lead is one sentence and reads as a strapline rather than as a
     // description of the page, so the body follows it and the pair is
     // clamped to what a result will actually print.
-    description: clampDescription(
-      ar ? `${service.arLead} ${service.arBody}` : `${service.lead} ${service.body}`
-    ),
+    description:
+      (ar ? service.arSeoDescription : service.seoDescription) ??
+      clampDescription(ar ? `${service.arLead} ${service.arBody}` : `${service.lead} ${service.body}`),
     route: `/services/${service.slug}`,
     locale,
   });
@@ -178,11 +180,15 @@ export function serviceMetadata(slug: string, locale: Locale) {
 export function ServiceRoute({ slug, locale = "en" }: { slug: string; locale?: Locale }) {
   const at = SERVICES.findIndex((service) => service.slug === slug);
   const service = SERVICES[at];
+  const elv = slug === ELV_SLUG;
   const detail = getServiceDetail(slug);
-  if (!service || !detail) notFound();
+  if (!service || (!detail && !elv)) notFound();
   const ar = locale === "ar";
+  const faqs = elv
+    ? ELV.faqs.map((faq) => ({ q: faq.title[locale], a: faq.body[locale] }))
+    : detail?.faqs?.map((faq) => (ar ? { q: faq.arQ, a: faq.arA } : { q: faq.q, a: faq.a }));
 
-  // The list is a loop: the ninth line leads back to the first rather than
+  // The list is a loop: the last line leads back to the first rather than
   // stopping, which is how the pole pager already behaves.
   const step = (by: number): ServiceNeighbour => {
     const neighbour = SERVICES[(at + by + SERVICES.length) % SERVICES.length];
@@ -204,23 +210,23 @@ export function ServiceRoute({ slug, locale = "en" }: { slug: string; locale?: L
         name={ar ? (service.arSeoTitle ?? service.ar) : (service.seoTitle ?? service.en)}
         serviceType={ar ? service.ar : service.en}
         description={ar ? `${service.arLead} ${service.arBody}` : `${service.lead} ${service.body}`}
-        image={detail.hero.src}
+        image={elv ? ELV.image.src : detail?.hero.src}
         lang={locale}
       />
-      {detail.faqs && (
-        <FaqData
-          faqs={detail.faqs.map((faq) => (ar ? { q: faq.arQ, a: faq.arA } : { q: faq.q, a: faq.a }))}
-        />
-      )}
+      {faqs && <FaqData faqs={faqs} />}
       {/* The project cards on a service page follow the team's projects editor. */}
-      <WithProjects>
-        <ServiceDetail
-          service={service}
-          detail={detail}
-          previous={step(-1)}
-          next={step(1)}
-        />
-      </WithProjects>
+      {detail ? (
+        <WithProjects>
+          <ServiceDetail
+            service={service}
+            detail={detail}
+            previous={step(-1)}
+            next={step(1)}
+          />
+        </WithProjects>
+      ) : (
+        <ElvDetail service={service} />
+      )}
     </>
   );
 }

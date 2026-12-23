@@ -14,6 +14,9 @@ export interface Service {
    * with the homepage, whose title does say Riyadh.
    */
   seoTitle?: string;
+  /** Written for the search result, where the lead and body are not to be cut down for it. */
+  seoDescription?: string;
+  arSeoDescription?: string;
   arSeoTitle?: string;
   heading?: string;
   arHeading?: string;
@@ -27,8 +30,9 @@ export interface Service {
 }
 
 /**
- * The nine service lines published in the ARAK company profile, plus Smart Poles,
- * which is presented separately on the page because it links to its own detail page.
+ * The ten numbered service lines: the nine published in the ARAK company profile,
+ * and ELV Systems. Smart Poles is presented separately on the page, without a
+ * number, because it links to its own section.
  *
  * Arabic runs alongside every field rather than only the headings. Product and
  * standards names — KNX, EIB, DALI, LED, IP65, RGBW, C°LB — stay in Latin in
@@ -281,10 +285,37 @@ export const SERVICES: Service[] = [
       "شبكات واي فاي وبنية شبكية منظّمة",
     ],
   },
+  {
+    no: "10",
+    slug: "elv-systems",
+    photo: "/generated/elv-systems/01-elv-building-full.jpg",
+    en: "ELV Systems",
+    ar: "أنظمة التيار الخفيف ELV",
+    seoTitle: "ELV Systems Integration in Riyadh",
+    arSeoTitle: "تكامل أنظمة التيار الخفيف ELV في الرياض",
+    seoDescription: "One team for every low-current system in the building. Design, supply, installation and commissioning of ELV systems in Riyadh.",
+    arSeoDescription: "فريق واحد لكل أنظمة التيار الخفيف في المبنى. تصميم وتوريد وتركيب وتشغيل أنظمة التيار الخفيف في الرياض.",
+    lead: "Smarter buildings, integrated specs.",
+    arLead: "مبانٍ أذكى، بمواصفات متكاملة.",
+    body: "Structured Cabling, CCTV, Access Control, Public Address, Audiovisual, and all building systems integrated into one Extra-Low-Voltage control panel, designed to make buildings safer, and supplied and commissioned by one accountable team.",
+    arBody:
+      "الكابلات المنظّمة وكاميرات المراقبة والتحكّم بالدخول والنداء العام والأنظمة السمعية والبصرية وجميع أنظمة المبنى، متكاملة في لوحة تحكّم واحدة للتيار الخفيف، مصمَّمة لتجعل المباني أكثر أمانًا، ويورّدها ويشغّلها فريق واحد مسؤول.",
+    includes: [
+      "Structured Cabling & ICT",
+      "IP CCTV & Video Surveillance",
+      "Access Control",
+      "Public Address & Voice Alarm",
+    ],
+    arIncludes: [
+      "الكابلات المنظّمة وتقنية المعلومات",
+      "كاميرات المراقبة IP والمراقبة بالفيديو",
+      "التحكّم بالدخول",
+      "النداء العام والإنذار الصوتي",
+    ],
+  },
 ];
 
 export const SMART_POLES = {
-  no: "10",
   slug: "smart-poles",
   en: "Smart Poles",
   ar: "الأعمدة الذكية",

@@ -34,6 +34,7 @@ const SERVICE_LINKS = [
   { href: "/services/lighting-installation", en: "Lighting installation", ar: "تركيب الإضاءة" },
   { href: "/services/project-management", en: "Project management", ar: "إدارة المشاريع" },
   { href: "/services/projection-mapping", en: "3D projection mapping", ar: "الإسقاط الضوئي ثلاثي الأبعاد" },
+  { href: "/services/elv-systems", en: "ELV systems", ar: "أنظمة التيار الخفيف ELV" },
   { href: "/services/smart-poles", en: "Smart poles", ar: "الأعمدة الذكية" },
 ] as const;
 

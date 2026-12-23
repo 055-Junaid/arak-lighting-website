@@ -44,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const poles = POLES.flatMap((p) => entry(`/services/smart-poles/${p.slug}`, 0.6, "yearly"));
 
-  // The nine service lines' own pages. Ranked above a project page and below
+  // The ten service lines' own pages. Ranked above a project page and below
   // /services itself: these are the terms people search for — "facade
   // lighting Riyadh" — and each one is the page that should answer.
   const services = SERVICES.flatMap((s) => entry(`/services/${s.slug}`, 0.7, "monthly"));
