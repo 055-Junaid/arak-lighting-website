@@ -41,7 +41,7 @@ export async function publishedTranslation(post: Pick<BlogPost, "translationId" 
   return (await publishedPosts()).find(other => other.id === post.translationId && other.locale !== post.locale);
 }
 
-function sortPosts(posts: BlogPost[]) { return [...posts].sort((a, b) => (b.publishedAt || b.updatedAt).localeCompare(a.publishedAt || a.updatedAt)); }
+export function sortPosts(posts: BlogPost[]) { return [...posts].sort((a, b) => (b.publishedAt || b.updatedAt).localeCompare(a.publishedAt || a.updatedAt)); }
 function withSavedPost(posts: BlogPost[], post: BlogPost, expectedUpdatedAt?: string) {
   const existing = posts.find(p => p.id === post.id);
   if (existing && existing.updatedAt !== expectedUpdatedAt) throw new Error("This blog was changed in another window. Reload before saving so you do not overwrite those changes.");

@@ -93,6 +93,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Made on request so a deploy never publishes one without the blog
+        // articles, then held by Netlify's CDN for an hour so crawlers do not
+        // each run the server function. A new deploy clears it.
+        source: "/sitemap.xml",
+        headers: [{ key: "Netlify-CDN-Cache-Control", value: "public, s-maxage=3600, durable" }],
+      },
+      {
         source: "/:path*",
         headers: [
           // Stop a browser second-guessing a declared Content-Type, which is
