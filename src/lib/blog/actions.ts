@@ -193,8 +193,10 @@ export async function linkTranslationAction(id: string, partnerId: string): Prom
     if (!before) return { error: "This blog no longer exists." };
     const oldPartner = before.translationId ? await postById(before.translationId) : undefined;
     const partner = partnerId ? await postById(String(partnerId).slice(0, 80)) : undefined;
+    // Linking releases whatever the partner was linked to, so that article's page changes too.
+    const released = partner?.translationId ? await postById(partner.translationId) : undefined;
     await linkTranslation(before.id, partner?.id || (partnerId ? String(partnerId) : undefined));
-    revalidateBlogs(before, oldPartner, partner);
+    revalidateBlogs(before, oldPartner, partner, released);
     return { success: partner ? `Linked. Readers can switch between the ${languageName(before.locale)} and ${languageName(partner.locale)} versions.` : "Unlinked. The two articles are now separate." };
   } catch (error) { return { error: error instanceof Error ? error.message : "The articles could not be linked. Try again." }; }
 }
