@@ -26,6 +26,9 @@ function refreshPublicPages(slugs: string[]) {
     for (const slug of slugs) revalidatePath(`${root}/projects/${slug}`);
     for (const s of SERVICES) revalidatePath(`${root}/services/${s.slug}`);
   }
+  // Every project page links to the ones before and after it, so all of them change.
+  revalidatePath("/(en)/projects/[slug]", "page");
+  revalidatePath("/(ar)/ar/projects/[slug]", "page");
   revalidatePath("/sitemap.xml");
   revalidatePath("/llms.txt");
   revalidatePath("/team/projects");

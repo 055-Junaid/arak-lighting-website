@@ -38,8 +38,8 @@ import { STATS } from "@/lib/about-data";
  * list cannot drift away from the pages they describe.
  */
 
-// Static, refreshed when the team saves a project and at most hourly otherwise.
-export const revalidate = 3600;
+// Static, refreshed when the team saves a project and at most daily otherwise.
+export const revalidate = 86400;
 
 const line = (s = "") => s;
 

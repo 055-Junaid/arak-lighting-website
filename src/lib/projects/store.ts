@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { assertBlogStorage, BLOG_DATA_DIR, localBlogsEnabled, sharedBlogsEnabled, sharedBlogStore } from "@/lib/blog/storage";
+import { cachedForPublic, refreshSoon } from "@/lib/public-cache";
 import { toCatalog, type ProjectCatalog } from "./catalog";
 import { SEED_PROJECTS } from "./seed";
 import type { ProjectRecord } from "./types";
@@ -28,15 +29,18 @@ export async function allProjects(): Promise<ProjectRecord[]> {
   return (await readStored()) ?? SEED_PROJECTS;
 }
 
+const publicProjects = cachedForPublic("projects", allProjects);
+
 /**
  * The published projects the public pages show. A storage outage (or a build
  * that cannot reach the store) falls back to the list in the code rather than
  * taking the projects off the website.
  */
 export async function projectCatalog(): Promise<ProjectCatalog> {
-  try { return toCatalog(await allProjects()); }
+  try { return toCatalog(await publicProjects()); }
   catch (error) {
     console.error("Projects could not be read; showing the built-in list", error);
+    await refreshSoon();
     return toCatalog(SEED_PROJECTS);
   }
 }
